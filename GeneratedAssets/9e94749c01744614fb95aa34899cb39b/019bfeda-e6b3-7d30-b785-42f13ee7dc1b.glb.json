@@ -1,0 +1,11 @@
+{
+    "asset": "9e94749c01744614fb95aa34899cb39b",
+    "fileName": "019bfeda-e6b3-7d30-b785-42f13ee7dc1b.glb",
+    "prompt": "a short stylized palm tree with broad leaves suitable for a tropical beach",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "a77deca3c9e29f4b28cee9eacdc7ca09",
+    "refinementMode": "Generation"
+}

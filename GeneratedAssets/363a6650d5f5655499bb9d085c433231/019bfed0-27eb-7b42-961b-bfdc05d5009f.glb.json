@@ -1,0 +1,11 @@
+{
+    "asset": "363a6650d5f5655499bb9d085c433231",
+    "fileName": "019bfed0-27eb-7b42-961b-bfdc05d5009f.glb",
+    "prompt": "a small green beach shrub or bush found on tropical islands",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "22a46ba9edcffb74a272786563e32edf",
+    "refinementMode": "Generation"
+}

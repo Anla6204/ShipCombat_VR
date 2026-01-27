@@ -1,0 +1,11 @@
+{
+    "asset": "6d354a0783570514897b80394cbb06b0",
+    "fileName": "019bfee0-5695-70f0-9977-1008aac8c5e4_Preview.jpg",
+    "prompt": "rocky mountain texture with gray and brown tones and realistic surface",
+    "negativePrompt": "",
+    "model": "1a149e0e-3482-46a2-be9b-de997b8829fb",
+    "modelName": "Realistic Textures 3.0",
+    "customSeed": 340446396,
+    "w3CTraceId": "f5cf9e8cb0b72fea1f8dbf7edb2ff9a7",
+    "refinementMode": "Generation"
+}

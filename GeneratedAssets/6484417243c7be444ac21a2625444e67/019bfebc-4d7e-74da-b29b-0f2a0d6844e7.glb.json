@@ -1,0 +1,11 @@
+{
+    "asset": "6484417243c7be444ac21a2625444e67",
+    "fileName": "019bfebc-4d7e-74da-b29b-0f2a0d6844e7.glb",
+    "prompt": "nhà nhỏ ven biển bằng gỗ với mái lá, phong cách dân dã",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "ddfea7a3527ad10cddea6fef04ed4ce1",
+    "refinementMode": "Generation"
+}

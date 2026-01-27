@@ -1,0 +1,11 @@
+{
+    "asset": "eed370bcd1a3d294094f37ac87bf3306",
+    "fileName": "019bfeca-5455-7fab-a1c8-b678399e2b5d.glb",
+    "prompt": "a stylized tropical palm tree for an island environment",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "338180c803c9b9c6729d09018b442ee1",
+    "refinementMode": "Generation"
+}

@@ -17,13 +17,17 @@ build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = Battleship.API
 build_property.RootNamespace = Battleship.API
-build_property.ProjectDir = D:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\
+build_property.ProjectDir = D:\Uniti\ShipCombat_VR\BE\Battleship.API\
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = D:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API
+build_property.MSBuildProjectDirectory = D:\Uniti\ShipCombat_VR\BE\Battleship.API
 build_property._RazorSourceGeneratorDebug = 
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
+
+[C:/Users/Admin/AppData/Roaming/SonarLint for Visual Studio/.global/csharp/SonarLint.xml]
+build_metadata.AdditionalFiles.TargetPath = 
+build_metadata.AdditionalFiles.CssScope = 

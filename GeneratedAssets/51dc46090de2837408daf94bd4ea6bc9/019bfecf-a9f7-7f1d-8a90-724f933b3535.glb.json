@@ -1,0 +1,11 @@
+{
+    "asset": "51dc46090de2837408daf94bd4ea6bc9",
+    "fileName": "019bfecf-a9f7-7f1d-8a90-724f933b3535.glb",
+    "prompt": "a tropical coconut tree with coconuts and wide fronds suitable for a beach setting",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "48b4e369152e5469e89e461ebe79676a",
+    "refinementMode": "Generation"
+}
