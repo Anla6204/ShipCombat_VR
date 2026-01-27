@@ -41,7 +41,7 @@ public class AuthService : IAuthService
             Username = request.Username,
             PasswordHash = passwordHash,
             Email = request.Email,
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.UtcNow
         };
 
         _context.Users.Add(user);
@@ -98,7 +98,7 @@ public class AuthService : IAuthService
             issuer: issuer,
             audience: audience,
             claims: claims,
-            expires: DateTime.Now.AddHours(expiryInHours),
+            expires: DateTime.UtcNow.AddHours(expiryInHours),
             signingCredentials: credentials
         );
 

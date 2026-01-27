@@ -9,6 +9,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Fix PostgreSQL DateTime issue - Chấp nhận DateTime.Kind khác UTC
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 // Add DbContext - Hỗ trợ cả SQL Server (local) và PostgreSQL (production)
 builder.Services.AddDbContext<BattleshipDbContext>(options =>

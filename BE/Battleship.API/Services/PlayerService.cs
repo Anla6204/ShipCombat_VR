@@ -51,7 +51,7 @@ public class PlayerService : IPlayerService
             DisplayName = request.DisplayName,
             CurrentElo = 1000,
             ExpPoints = 0,
-            CreatedAt = DateTime.Now
+            CreatedAt = DateTime.UtcNow
         };
 
         _context.Players.Add(player);
