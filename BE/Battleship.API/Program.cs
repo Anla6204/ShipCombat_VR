@@ -5,14 +5,28 @@ using System.Text;
 using Battleship.API.Models;
 using Battleship.API.Services;
 using Microsoft.OpenApi.Models;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add DbContext (optional - won't block app if DB unavailable)
+// Add DbContext - Hỗ trợ cả SQL Server (local) và PostgreSQL (production)
 builder.Services.AddDbContext<BattleshipDbContext>(options =>
 {
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
-    // Don't throw on error - just log it
+    var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+    
+    // Kiểm tra loại database từ connection string
+    if (!string.IsNullOrEmpty(connectionString) && 
+        (connectionString.Contains("Host=") || connectionString.Contains("postgres://")))
+    {
+        // PostgreSQL cho production (Render)
+        options.UseNpgsql(connectionString);
+    }
+    else
+    {
+        // SQL Server cho local development
+        options.UseSqlServer(connectionString);
+    }
+    
     options.EnableSensitiveDataLogging();
 });
 
@@ -81,11 +95,9 @@ builder.Services.AddSwaggerGen(options =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Luôn bật Swagger (Render yêu cầu để test API)
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
