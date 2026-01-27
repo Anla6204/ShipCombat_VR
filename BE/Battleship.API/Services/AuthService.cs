@@ -1,0 +1,107 @@
+using Battleship.API.DTOs;
+using Battleship.API.Models;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+namespace Battleship.API.Services;
+
+public interface IAuthService
+{
+    Task<AuthResponse?> RegisterAsync(RegisterRequest request);
+    Task<AuthResponse?> LoginAsync(LoginRequest request);
+}
+
+public class AuthService : IAuthService
+{
+    private readonly BattleshipDbContext _context;
+    private readonly IConfiguration _configuration;
+
+    public AuthService(BattleshipDbContext context, IConfiguration configuration)
+    {
+        _context = context;
+        _configuration = configuration;
+    }
+
+    public async Task<AuthResponse?> RegisterAsync(RegisterRequest request)
+    {
+        // Kiểm tra username đã tồn tại
+        if (await _context.Users.AnyAsync(u => u.Username == request.Username))
+        {
+            return null; // Username đã tồn tại
+        }
+
+        // Hash password bằng BCrypt
+        var passwordHash = BCrypt.Net.BCrypt.HashPassword(request.Password);
+
+        var user = new User
+        {
+            Username = request.Username,
+            PasswordHash = passwordHash,
+            Email = request.Email,
+            CreatedAt = DateTime.Now
+        };
+
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync();
+
+        // Tạo JWT Token
+        var token = GenerateJwtToken(user);
+
+        return new AuthResponse(user.UserId, user.Username, token);
+    }
+
+    public async Task<AuthResponse?> LoginAsync(LoginRequest request)
+    {
+        // Tìm user theo username
+        var user = await _context.Users
+            .FirstOrDefaultAsync(u => u.Username == request.Username);
+
+        if (user == null)
+        {
+            return null; // User không tồn tại
+        }
+
+        // Verify password
+        if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
+        {
+            return null; // Sai password
+        }
+
+        // Tạo JWT Token
+        var token = GenerateJwtToken(user);
+
+        return new AuthResponse(user.UserId, user.Username, token);
+    }
+
+    private string GenerateJwtToken(User user)
+    {
+        var jwtSettings = _configuration.GetSection("Jwt");
+        var secretKey = jwtSettings["Key"];
+        var issuer = jwtSettings["Issuer"];
+        var audience = jwtSettings["Audience"];
+        var expiryInHours = int.Parse(jwtSettings["ExpiryInHours"]!);
+
+        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
+        var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+        var claims = new[]
+        {
+            new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
+            new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
+            new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: issuer,
+            audience: audience,
+            claims: claims,
+            expires: DateTime.Now.AddHours(expiryInHours),
+            signingCredentials: credentials
+        );
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+}
