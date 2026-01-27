@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Battleship.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+da35f44918f4f7400f5cb44ab32c46f8f0698d1f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a49168be4b8de338acfc18ef79e1d868d05d6d2d")]
 [assembly: System.Reflection.AssemblyProductAttribute("Battleship.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Battleship.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

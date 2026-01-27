@@ -15,16 +15,25 @@ builder.Services.AddDbContext<BattleshipDbContext>(options =>
 {
     var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
     
+    // Convert postgres:// sang postgresql:// nếu cần
+    if (!string.IsNullOrEmpty(connectionString) && connectionString.StartsWith("postgres://"))
+    {
+        connectionString = connectionString.Replace("postgres://", "postgresql://");
+    }
+    
     // Kiểm tra loại database từ connection string
+    // PostgreSQL có dạng: "Host=..." hoặc "postgresql://..."
     if (!string.IsNullOrEmpty(connectionString) && 
-        (connectionString.Contains("Host=") || connectionString.Contains("postgres://")))
+        (connectionString.Contains("Host=") || connectionString.Contains("postgresql://")))
     {
         // PostgreSQL cho production (Render)
+        Console.WriteLine("[INFO] Using PostgreSQL database");
         options.UseNpgsql(connectionString);
     }
     else
     {
         // SQL Server cho local development
+        Console.WriteLine("[INFO] Using SQL Server database");
         options.UseSqlServer(connectionString);
     }
     
@@ -94,18 +103,79 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 var app = builder.Build();
+
+// Auto Migration khi startup
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
+    var logger = services.GetRequiredService<ILogger<Program>>();
+    
     try
     {
         var context = services.GetRequiredService<BattleshipDbContext>();
-        context.Database.Migrate(); 
-        Console.WriteLine("--- Database Migration Successful ---");
+        
+        logger.LogInformation("========================================");
+        logger.LogInformation("Starting Database Migration Process");
+        logger.LogInformation("========================================");
+        
+        // Kiểm tra connection
+        var canConnect = context.Database.CanConnect();
+        logger.LogInformation($"Database connection test: {(canConnect ? "SUCCESS" : "FAILED")}");
+        
+        if (!canConnect)
+        {
+            logger.LogWarning("Cannot connect to database. Skipping migration.");
+        }
+        else
+        {
+            // Kiểm tra pending migrations
+            var pendingMigrations = context.Database.GetPendingMigrations().ToList();
+            var appliedMigrations = context.Database.GetAppliedMigrations().ToList();
+            
+            logger.LogInformation($"Applied migrations: {appliedMigrations.Count}");
+            foreach (var migration in appliedMigrations)
+            {
+                logger.LogInformation($"  ✓ {migration}");
+            }
+            
+            logger.LogInformation($"Pending migrations: {pendingMigrations.Count}");
+            foreach (var migration in pendingMigrations)
+            {
+                logger.LogInformation($"  ⧗ {migration}");
+            }
+            
+            if (pendingMigrations.Any())
+            {
+                logger.LogInformation("Applying pending migrations...");
+                context.Database.Migrate();
+                logger.LogInformation("✓ All migrations applied successfully!");
+            }
+            else
+            {
+                logger.LogInformation("✓ Database is up to date. No migrations needed.");
+            }
+        }
+        
+        logger.LogInformation("========================================");
+        logger.LogInformation("Database Migration Process Completed");
+        logger.LogInformation("========================================");
     }
     catch (Exception ex)
     {
-        Console.WriteLine("--- Database Migration Failed: " + ex.Message + " ---");
+        logger.LogError("========================================");
+        logger.LogError("✗ Database Migration FAILED");
+        logger.LogError("========================================");
+        logger.LogError($"Error Type: {ex.GetType().Name}");
+        logger.LogError($"Error Message: {ex.Message}");
+        logger.LogError($"Stack Trace: {ex.StackTrace}");
+        
+        if (ex.InnerException != null)
+        {
+            logger.LogError($"Inner Exception: {ex.InnerException.Message}");
+        }
+        
+        // Không throw để app vẫn chạy được (có thể test Swagger)
+        logger.LogWarning("Application will continue running despite migration failure.");
     }
 }
 

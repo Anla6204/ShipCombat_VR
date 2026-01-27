@@ -47,14 +47,11 @@ public partial class BattleshipDbContext : DbContext
             entity.Property(e => e.GameId).HasColumnName("game_id");
             entity.Property(e => e.CurrentTurnPlayerId).HasColumnName("current_turn_player_id");
             entity.Property(e => e.EndTime)
-                .HasColumnType("datetime")
                 .HasColumnName("end_time");
             entity.Property(e => e.LevelId).HasColumnName("level_id");
             entity.Property(e => e.Player1Id).HasColumnName("player1_id");
             entity.Property(e => e.Player2Id).HasColumnName("player2_id");
             entity.Property(e => e.StartTime)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime")
                 .HasColumnName("start_time");
             entity.Property(e => e.Status)
                 .HasMaxLength(20)
@@ -142,8 +139,6 @@ public partial class BattleshipDbContext : DbContext
 
             entity.Property(e => e.PlayerId).HasColumnName("player_id");
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime")
                 .HasColumnName("created_at");
             entity.Property(e => e.CurrentElo)
                 .HasDefaultValue(1000)
@@ -219,8 +214,6 @@ public partial class BattleshipDbContext : DbContext
 
             entity.Property(e => e.TurnId).HasColumnName("turn_id");
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime")
                 .HasColumnName("created_at");
             entity.Property(e => e.GameId).HasColumnName("game_id");
             entity.Property(e => e.PlayerId).HasColumnName("player_id");
@@ -248,8 +241,6 @@ public partial class BattleshipDbContext : DbContext
 
             entity.Property(e => e.UserId).HasColumnName("user_id");
             entity.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("(getdate())")
-                .HasColumnType("datetime")
                 .HasColumnName("created_at");
             entity.Property(e => e.Email)
                 .HasMaxLength(100)
