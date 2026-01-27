@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "D:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj": {}
+    "d:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj": {}
   },
   "projects": {
-    "D:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj": {
+    "d:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "D:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj",
+        "projectUniqueName": "d:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj",
         "projectName": "Battleship.API",
-        "projectPath": "D:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj",
+        "projectPath": "d:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\Battleship.API.csproj",
         "packagesPath": "C:\\Users\\ADMIN\\.nuget\\packages\\",
-        "outputPath": "D:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\obj\\",
+        "outputPath": "d:\\Year2026\\Spring2026\\SWD\\ShipCombat_VR\\BE\\Battleship.API\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

@@ -31,22 +31,6 @@ builder.Services.AddDbContext<BattleshipDbContext>(options =>
     options.EnableSensitiveDataLogging();
 });
 
-var app = builder.Build();
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        var context = services.GetRequiredService<BattleshipDbContext>();
-        context.Database.Migrate(); // An toàn, không xóa dữ liệu
-        Console.WriteLine("--- Database Migration Successful ---");
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine("--- Database Migration Failed: " + ex.Message + " ---");
-    }
-}
-
 // Add Services (Repository Pattern)
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IGameDataService, GameDataService>();
@@ -108,6 +92,22 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+
+var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<BattleshipDbContext>();
+        context.Database.Migrate(); 
+        Console.WriteLine("--- Database Migration Successful ---");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("--- Database Migration Failed: " + ex.Message + " ---");
+    }
+}
 
 
 // Configure the HTTP request pipeline.

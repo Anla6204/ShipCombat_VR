@@ -256,3 +256,6 @@ d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\obj\Debug\net8.0\refi
 d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\obj\Debug\net8.0\Battleship.API.pdb
 d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\obj\Debug\net8.0\Battleship.API.genruntimeconfig.cache
 d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\obj\Debug\net8.0\ref\Battleship.API.dll
+d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\bin\Debug\net8.0\appsettings.Production.json
+d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\bin\Debug\net8.0\Npgsql.dll
+d:\Year2026\Spring2026\SWD\ShipCombat_VR\BE\Battleship.API\bin\Debug\net8.0\Npgsql.EntityFrameworkCore.PostgreSQL.dll
