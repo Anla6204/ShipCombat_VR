@@ -9,6 +9,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
 // Add DbContext - Hỗ trợ cả SQL Server (local) và PostgreSQL (production)
 builder.Services.AddDbContext<BattleshipDbContext>(options =>
 {
@@ -29,6 +30,22 @@ builder.Services.AddDbContext<BattleshipDbContext>(options =>
     
     options.EnableSensitiveDataLogging();
 });
+
+var app = builder.Build();
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<BattleshipDbContext>();
+        context.Database.Migrate(); // An toàn, không xóa dữ liệu
+        Console.WriteLine("--- Database Migration Successful ---");
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine("--- Database Migration Failed: " + ex.Message + " ---");
+    }
+}
 
 // Add Services (Repository Pattern)
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -92,7 +109,6 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 // Luôn bật Swagger (Render yêu cầu để test API)
