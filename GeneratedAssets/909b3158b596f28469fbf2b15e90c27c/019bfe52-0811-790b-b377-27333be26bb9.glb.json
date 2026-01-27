@@ -1,0 +1,11 @@
+{
+    "asset": "909b3158b596f28469fbf2b15e90c27c",
+    "fileName": "019bfe52-0811-790b-b377-27333be26bb9.glb",
+    "prompt": "A realistic 3D island terrain with sandy beaches, rocky cliffs, inland mountains, and some vegetation, surrounded by a calm ocean with blue water",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "219ef411a40e20f2736893ded39257f8",
+    "refinementMode": "Generation"
+}

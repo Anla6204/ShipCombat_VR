@@ -1,0 +1,26 @@
+{
+    "asset": "20ed705434da5d843874c4c8c1be498f",
+    "fileName": "019bfe4b-3406-7aa5-b510-c3a002cb9f85.jpg",
+    "prompt": "A detailed top-down fantasy map of an island surrounded by a vast blue ocean, with beaches, forests, mountains, and rivers, in a painterly style suitable for adventure games",
+    "negativePrompt": "",
+    "model": "f722aea3-8760-4eb1-a516-e2fce6476303",
+    "modelName": "Seedream 4",
+    "customSeed": -1,
+    "w3CTraceId": "0a36dc14da6a8800d2b7cab50cdd0c28",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

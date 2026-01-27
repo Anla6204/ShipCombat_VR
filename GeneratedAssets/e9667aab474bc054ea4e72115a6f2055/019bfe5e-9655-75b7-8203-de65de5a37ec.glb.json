@@ -1,0 +1,11 @@
+{
+    "asset": "e9667aab474bc054ea4e72115a6f2055",
+    "fileName": "019bfe5e-9655-75b7-8203-de65de5a37ec.glb",
+    "prompt": "A large realistic 3D island suitable for a naval combat game, with sandy shoreline, rocky cliffs, grass areas, and surrounded by a vast blue ocean",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "4ef33e5bbd4d2108513c311dc769dc11",
+    "refinementMode": "Generation"
+}
