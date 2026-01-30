@@ -1,0 +1,11 @@
+{
+    "asset": "9d1bb32ff22427e41a3005a1a4a21ced",
+    "fileName": "019c0e03-b501-7ed6-9b8a-6e7107e9d595.glb",
+    "prompt": "Game-ready 3D battleship asset for Unity, designed for grid-based placement gameplay, the ship length fits exactly 2 square grid tiles when placed on X-axis, each grid tile represented by a clearly segmented hull section, straight alignment, no curves, no diagonal shape, realistic but simplified modern military warship, low-poly to mid-poly optimized for real-time gameplay, clean topology, single mesh, pivot point centered at the bottom-middle of the ship, flat bottom for perfect grid snapping, correct real-world proportions but gameplay-scaled, neutral dark gray naval color, simple PBR materials, no decals, no text, no numbers, no background, isolated object, export-ready for Unity (FBX style), top-down strategy camera readability prioritized",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "f902fe3358e45a178a4047190be3690e",
+    "refinementMode": "Generation"
+}
