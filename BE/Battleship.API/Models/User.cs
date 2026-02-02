@@ -15,5 +15,7 @@ public partial class User
 
     public DateTime? CreatedAt { get; set; }
 
+    public string? Role { get; set; }
+
     public virtual ICollection<Player> Players { get; set; } = new List<Player>();
 }

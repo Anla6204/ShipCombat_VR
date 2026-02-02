@@ -41,7 +41,8 @@ public class AuthService : IAuthService
             Username = request.Username,
             PasswordHash = passwordHash,
             Email = request.Email,
-            CreatedAt = DateTime.UtcNow
+            CreatedAt = DateTime.UtcNow,
+            Role = "Player" // Mặc định role là Player
         };
 
         _context.Users.Add(user);
@@ -50,7 +51,7 @@ public class AuthService : IAuthService
         // Tạo JWT Token
         var token = GenerateJwtToken(user);
 
-        return new AuthResponse(user.UserId, user.Username, token);
+        return new AuthResponse(user.UserId, user.Username, user.Role, token);
     }
 
     public async Task<AuthResponse?> LoginAsync(LoginRequest request)
@@ -65,6 +66,12 @@ public class AuthService : IAuthService
         }
 
         // Verify password
+        // Nếu role null thì gán mặc định là Player để tránh lỗi null
+        if (string.IsNullOrEmpty(user.Role)) 
+        {
+             user.Role = "Player";
+        }
+
         if (!BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash))
         {
             return null; // Sai password
@@ -73,7 +80,7 @@ public class AuthService : IAuthService
         // Tạo JWT Token
         var token = GenerateJwtToken(user);
 
-        return new AuthResponse(user.UserId, user.Username, token);
+        return new AuthResponse(user.UserId, user.Username, user.Role, token);
     }
 
     private string GenerateJwtToken(User user)
@@ -87,12 +94,18 @@ public class AuthService : IAuthService
         var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey!));
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
-        var claims = new[]
+        var claims = new List<Claim>
         {
             new Claim(JwtRegisteredClaimNames.Sub, user.UserId.ToString()),
             new Claim(JwtRegisteredClaimNames.UniqueName, user.Username),
             new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString())
         };
+        
+        // Add Role claim
+        if (!string.IsNullOrEmpty(user.Role))
+        {
+            claims.Add(new Claim(ClaimTypes.Role, user.Role));
+        }
 
         var token = new JwtSecurityToken(
             issuer: issuer,

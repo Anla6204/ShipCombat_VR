@@ -251,6 +251,11 @@ public partial class BattleshipDbContext : DbContext
             entity.Property(e => e.Username)
                 .HasMaxLength(50)
                 .HasColumnName("username");
+
+            entity.Property(e => e.Role)
+                .HasMaxLength(20)
+                .HasDefaultValueSql("'Player'") // Removing ::character varying for generic SQL compatibility, or keep if Postgres specific logic is handled by provider
+                .HasColumnName("role");
         });
 
         OnModelCreatingPartial(modelBuilder);

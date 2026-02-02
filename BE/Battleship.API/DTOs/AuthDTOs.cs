@@ -14,5 +14,6 @@ public record LoginRequest(
 public record AuthResponse(
     int UserId,
     string Username,
+    string Role,
     string Token
 );
