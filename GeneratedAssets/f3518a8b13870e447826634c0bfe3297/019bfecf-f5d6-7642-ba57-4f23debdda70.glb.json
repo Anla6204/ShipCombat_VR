@@ -1,0 +1,11 @@
+{
+    "asset": "f3518a8b13870e447826634c0bfe3297",
+    "fileName": "019bfecf-f5d6-7642-ba57-4f23debdda70.glb",
+    "prompt": "a curved palm tree leaning toward the sea, suitable for a tropical island beach",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "e72e91a90952b010c79f5d42f991f284",
+    "refinementMode": "Generation"
+}

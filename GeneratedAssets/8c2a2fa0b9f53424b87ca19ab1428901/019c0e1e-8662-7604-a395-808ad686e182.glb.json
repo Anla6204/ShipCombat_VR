@@ -1,0 +1,11 @@
+{
+    "asset": "8c2a2fa0b9f53424b87ca19ab1428901",
+    "fileName": "019c0e1e-8662-7604-a395-808ad686e182.glb",
+    "prompt": "Game-ready 3D heavy battleship for Unity, designed for grid-based placement, length fits exactly 5 Unity grid tiles, massive and wide hull, multiple large gun turrets, high and complex superstructure, thick armored silhouette, dominant and intimidating shape, low to mid poly, single mesh, pivot at bottom center, no background",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "70d2c39cfbfd02003373ceb2691ecc65",
+    "refinementMode": "Generation"
+}

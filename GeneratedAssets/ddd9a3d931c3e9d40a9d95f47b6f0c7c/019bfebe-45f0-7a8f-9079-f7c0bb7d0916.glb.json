@@ -1,0 +1,11 @@
+{
+    "asset": "ddd9a3d931c3e9d40a9d95f47b6f0c7c",
+    "fileName": "019bfebe-45f0-7a8f-9079-f7c0bb7d0916.glb",
+    "prompt": "các khối đá ven biển có rong rêu và vết sóng đánh",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "67514746d9d98a4af2463efccfe61236",
+    "refinementMode": "Generation"
+}

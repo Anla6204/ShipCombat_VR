@@ -1,0 +1,11 @@
+{
+    "asset": "891ef040a0e06cc4d89bdf6836189fff",
+    "fileName": "019c0e14-c69d-7b20-afd5-08a3d69399e1.glb",
+    "prompt": "Game-ready 3D cruiser warship for Unity grid-based strategy gameplay, long hull fitting exactly 4 Unity grid tiles, two separated superstructures, raised rear deck, multiple weapon platforms, bulkier mid-section, heavier silhouette than destroyer, low to mid poly clean topology, optimized for top-down camera, no background",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "09fba90dad93508ae06f917e4cac463e",
+    "refinementMode": "Generation"
+}

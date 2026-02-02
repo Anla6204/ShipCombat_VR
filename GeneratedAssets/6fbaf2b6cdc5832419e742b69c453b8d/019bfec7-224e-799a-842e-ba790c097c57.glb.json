@@ -1,0 +1,11 @@
+{
+    "asset": "6fbaf2b6cdc5832419e742b69c453b8d",
+    "fileName": "019bfec7-224e-799a-842e-ba790c097c57.glb",
+    "prompt": "a large detailed navy warship designed for sea battles",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "2c94150d85af7e36f01712d9f5aa9688",
+    "refinementMode": "Generation"
+}

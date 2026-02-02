@@ -1,0 +1,11 @@
+{
+    "asset": "e4afeaef2d050c4489ec81425f3ecb74",
+    "fileName": "019bfec4-c999-74bd-9474-2dd865a49114.glb",
+    "prompt": "a small wooden sailboat floating on tropical water",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "d634b83d61618b15f1df06ee05106c21",
+    "refinementMode": "Generation"
+}

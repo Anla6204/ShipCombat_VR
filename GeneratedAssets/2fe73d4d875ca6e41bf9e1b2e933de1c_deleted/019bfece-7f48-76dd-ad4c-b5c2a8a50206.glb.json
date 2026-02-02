@@ -1,0 +1,11 @@
+{
+    "asset": "2fe73d4d875ca6e41bf9e1b2e933de1c",
+    "fileName": "019bfece-7f48-76dd-ad4c-b5c2a8a50206.glb",
+    "prompt": "a tall stylized palm tree suitable for a tropical beach",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "1e501be6e41e855211003b2974c3ed3b",
+    "refinementMode": "Generation"
+}

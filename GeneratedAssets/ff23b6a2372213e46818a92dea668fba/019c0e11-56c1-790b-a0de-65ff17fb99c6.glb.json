@@ -1,0 +1,11 @@
+{
+    "asset": "ff23b6a2372213e46818a92dea668fba",
+    "fileName": "019c0e11-56c1-790b-a0de-65ff17fb99c6.glb",
+    "prompt": "Game-ready 3D patrol warship, short and wide hull, low profile silhouette, minimal flat deck with small radar, low-poly clean topology, pivot at bottom center, length fits exactly 2 Unity grid tiles, dark gray military color, no background",
+    "negativePrompt": "",
+    "model": "f923f4af-999c-47c7-b9bf-b8952ffe003e",
+    "modelName": "Rodin Hyper 3D",
+    "customSeed": -1,
+    "w3CTraceId": "6dfdc22f16a271a6eb0a6d6ad5a66b22",
+    "refinementMode": "Generation"
+}
