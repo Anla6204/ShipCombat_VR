@@ -19,8 +19,12 @@ public class PlayerController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo Player mới trong một Group (Server)
+    /// Tạo Player mới trong một Group (Server).
     /// </summary>
+    /// <remarks>
+    /// Mỗi User cần tạo một Player (Nhân vật) riêng cho từng Group (Server) mà họ muốn chơi.
+    /// </remarks>
+    /// <param name="request">Thông tin tạo Player (GroupId, DisplayName)</param>
     [HttpPost("create")]
     public async Task<IActionResult> CreatePlayer([FromBody] CreatePlayerRequest request)
     {

@@ -65,6 +65,17 @@ public class AuthService : IAuthService
             return null; // User không tồn tại
         }
 
+        // Check if account is banned
+        if (user.IsActive.HasValue && !user.IsActive.Value)
+        {
+             // Trả về Exception hoặc handle ở Controller. 
+             // Best practice: return null here and handle specific error, or specific return type.
+             // Given existing code returns null for both user not found and bad pass, I'll modify Controller to handle strict message.
+             // However, Service returns AuthResponse?. I can't return string message easily.
+             // I will throw an exception to distinguish.
+             throw new Exception("ACCOUNT_LOCKED");
+        }
+
         // Verify password
         // Nếu role null thì gán mặc định là Player để tránh lỗi null
         if (string.IsNullOrEmpty(user.Role)) 

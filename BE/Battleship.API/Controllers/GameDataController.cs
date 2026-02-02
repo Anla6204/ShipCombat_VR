@@ -15,8 +15,11 @@ public class GameDataController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy danh sách tất cả các Level
+    /// Lấy danh sách tất cả các Level.
     /// </summary>
+    /// <remarks>
+    /// Trả về danh sách các Game Level có sẵn (VD: Level 1, Level 2, Tutorial).
+    /// </remarks>
     [HttpGet("levels")]
     public async Task<IActionResult> GetLevels()
     {
@@ -25,8 +28,12 @@ public class GameDataController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy cấu hình chi tiết của một Level (bao gồm danh sách tàu)
+    /// Lấy cấu hình chi tiết của một Level.
     /// </summary>
+    /// <remarks>
+    /// Trả về thông tin chi tiết bao gồm thời gian giới hạn, kích thước bàn cờ và danh sách các loại tàu cần xếp.
+    /// </remarks>
+    /// <param name="levelId">ID của level</param>
     [HttpGet("config/{levelId}")]
     public async Task<IActionResult> GetLevelConfig(int levelId)
     {

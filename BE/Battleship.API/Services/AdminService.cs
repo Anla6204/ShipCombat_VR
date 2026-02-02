@@ -12,6 +12,7 @@ public interface IAdminService
     Task<GameLevel?> UpdateLevelAsync(int levelId, UpdateLevelRequest request);
     Task<bool> ConfigureLevelShipsAsync(int levelId, List<LevelShipConfigRequestItem> configs);
     Task<bool> UpdateUserRoleAsync(int userId, string newRole);
+    Task<bool> UpdateUserStatusAsync(int userId, bool isActive);
     Task<List<ShipTypeDto>> GetShipTypesAsync();
 }
 
@@ -46,6 +47,7 @@ public class AdminService : IAdminService
                 u.Username,
                 u.Email,
                 u.Role,
+                u.IsActive,
                 u.CreatedAt
             ))
             .ToListAsync();
@@ -92,6 +94,7 @@ public class AdminService : IAdminService
             user.Username,
             user.Email,
             user.Role,
+            user.IsActive,
             user.CreatedAt,
             player?.PlayerId,
             player?.DisplayName,
@@ -182,6 +185,16 @@ public class AdminService : IAdminService
         if (user == null) return false;
 
         user.Role = newRole;
+        await _context.SaveChangesAsync();
+        return true;
+    }
+
+    public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) return false;
+
+        user.IsActive = isActive;
         await _context.SaveChangesAsync();
         return true;
     }

@@ -5,6 +5,7 @@ public record UserDto(
     string Username,
     string? Email,
     string? Role,
+    bool? IsActive,
     DateTime? CreatedAt
 );
 
@@ -13,6 +14,7 @@ public record UserDetailDto(
     string Username,
     string? Email,
     string? Role,
+    bool? IsActive,
     DateTime? CreatedAt,
     int? PlayerId,
     string? DisplayName,
@@ -22,7 +24,7 @@ public record UserDetailDto(
     int Wins,
     int Losses,
     double WinRate
-) : UserDto(UserId, Username, Email, Role, CreatedAt);
+) : UserDto(UserId, Username, Email, Role, IsActive, CreatedAt);
 
 public record CreateLevelRequest(
     string LevelName,
@@ -42,6 +44,10 @@ public record LevelShipConfigRequestItem(
 
 public record UpdateUserRoleRequest(
     string Role
+);
+
+public record UpdateUserStatusRequest(
+    bool IsActive
 );
 
 public record ShipTypeDto(

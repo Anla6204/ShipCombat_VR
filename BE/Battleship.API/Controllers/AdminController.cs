@@ -18,8 +18,13 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Update User Role (Admin only)
+    /// Update User Role (Admin only).
     /// </summary>
+    /// <remarks>
+    /// Thay đổi quyền hạn của user (VD: Player -> Admin).
+    /// </remarks>
+    /// <param name="id">ID của user cần sửa</param>
+    /// <param name="request">Role mới</param>
     [HttpPut("users/{id}/role")]
     public async Task<IActionResult> UpdateUserRole(int id, [FromBody] UpdateUserRoleRequest request)
     {
@@ -32,8 +37,34 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Lấy danh sách Users (có phân trang & tìm kiếm)
+    /// Cập nhật trạng thái User (Khóa/Mở khóa).
     /// </summary>
+    /// <remarks>
+    /// Gửi true để mở khóa (Active), false để khóa (Ban).
+    /// </remarks>
+    /// <param name="id">ID của user cần sửa</param>
+    /// <param name="request">Trạng thái mới</param>
+    [HttpPut("users/{id}/status")]
+    public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UpdateUserStatusRequest request)
+    {
+        var result = await _adminService.UpdateUserStatusAsync(id, request.IsActive);
+        if (!result)
+        {
+            return NotFound(new { message = "User không tồn tại." });
+        }
+        var status = request.IsActive ? "Active" : "Banned";
+        return Ok(new { message = $"Cập nhật trạng thái thành công. Trạng thái mới: {status}" });
+    }
+
+    /// <summary>
+    /// Lấy danh sách Users (có phân trang &amp; tìm kiếm).
+    /// </summary>
+    /// <remarks>
+    /// Trả về danh sách user với thông tin cơ bản. Hỗ trợ tìm kiếm theo username hoặc email.
+    /// </remarks>
+    /// <param name="page">Trang hiện tại (Mặc định: 1)</param>
+    /// <param name="size">Số lượng user mỗi trang (Mặc định: 20)</param>
+    /// <param name="keyword">Từ khóa tìm kiếm (Username hoặc Email)</param>
     [HttpGet("users")]
     public async Task<IActionResult> GetUsers([FromQuery] int page = 1, [FromQuery] int size = 20, [FromQuery] string? keyword = null)
     {
@@ -49,8 +80,12 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Xem chi tiết User
+    /// Xem chi tiết User.
     /// </summary>
+    /// <remarks>
+    /// Lấy thông tin chi tiết bao gồm stats game (Elo, thắng/thua).
+    /// </remarks>
+    /// <param name="id">ID của user</param>
     [HttpGet("users/{id}")]
     public async Task<IActionResult> GetUserDetail(int id)
     {
@@ -63,8 +98,12 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo Level mới
+    /// Tạo Level mới.
     /// </summary>
+    /// <remarks>
+    /// Tạo một Game Level mới với cấu hình cơ bản.
+    /// </remarks>
+    /// <param name="request">Thông tin level mới</param>
     [HttpPost("levels")]
     public async Task<IActionResult> CreateLevel([FromBody] CreateLevelRequest request)
     {
@@ -73,8 +112,13 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Sửa cấu hình cơ bản của Level
+    /// Sửa cấu hình cơ bản của Level.
     /// </summary>
+    /// <remarks>
+    /// Cập nhật BoardSize hoặc TimeLimit cho một Level.
+    /// </remarks>
+    /// <param name="id">ID của level cần sửa</param>
+    /// <param name="request">Thông tin cần cập nhật</param>
     [HttpPut("levels/{id}")]
     public async Task<IActionResult> UpdateLevel(int id, [FromBody] UpdateLevelRequest request)
     {
@@ -87,8 +131,13 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Cấu hình Tàu cho từng Level
+    /// Cấu hình Tàu cho từng Level.
     /// </summary>
+    /// <remarks>
+    /// Gán danh sách tàu cho phép sử dụng trong một Level. Xóa cấu hình cũ và thay thế bằng danh sách mới.
+    /// </remarks>
+    /// <param name="id">ID của level</param>
+    /// <param name="configs">Danh sách tàu và số lượng</param>
     [HttpPost("levels/{id}/ships")]
     public async Task<IActionResult> ConfigureLevelShips(int id, [FromBody] List<LevelShipConfigRequestItem> configs)
     {
@@ -101,8 +150,11 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Quản lý Loại Tàu (Ship Types)
+    /// Quản lý Loại Tàu (Ship Types).
     /// </summary>
+    /// <remarks>
+    /// Lấy danh sách tất cả các loại tàu có trong hệ thống để tham khảo ID khi cấu hình level.
+    /// </remarks>
     [HttpGet("shiptypes")]
     public async Task<IActionResult> GetShipTypes()
     {
