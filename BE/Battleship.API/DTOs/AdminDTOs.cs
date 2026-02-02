@@ -56,3 +56,14 @@ public record ShipTypeDto(
     int Size,
     string? ModelCode
 );
+
+public record CreateShipTypeRequest(
+    string ShipName,
+    int Size,
+    string ModelCode
+);
+
+public record RoleResponse(
+    string RoleName,
+    string Description
+);

@@ -120,67 +120,15 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Tạo Level mới.
+    /// Lấy danh sách quyền (Roles).
     /// </summary>
     /// <remarks>
-    /// Tạo một Game Level mới với cấu hình cơ bản.
+    /// Danh sách các Role có sẵn trong hệ thống để dùng cho dropdown phân quyền.
     /// </remarks>
-    /// <param name="request">Thông tin level mới</param>
-    [HttpPost("levels")]
-    public async Task<IActionResult> CreateLevel([FromBody] CreateLevelRequest request)
+    [HttpGet("roles")]
+    public IActionResult GetRoles()
     {
-        var level = await _adminService.CreateLevelAsync(request);
-        return CreatedAtAction(nameof(GameDataController.GetLevelConfig), "GameData", new { levelId = level.LevelId }, level);
-    }
-
-    /// <summary>
-    /// Sửa cấu hình cơ bản của Level.
-    /// </summary>
-    /// <remarks>
-    /// Cập nhật BoardSize hoặc TimeLimit cho một Level.
-    /// </remarks>
-    /// <param name="id">ID của level cần sửa</param>
-    /// <param name="request">Thông tin cần cập nhật</param>
-    [HttpPut("levels/{id}")]
-    public async Task<IActionResult> UpdateLevel(int id, [FromBody] UpdateLevelRequest request)
-    {
-        var level = await _adminService.UpdateLevelAsync(id, request);
-        if (level == null)
-        {
-            return NotFound(new { message = "Level không tồn tại." });
-        }
-        return Ok(level);
-    }
-
-    /// <summary>
-    /// Cấu hình Tàu cho từng Level.
-    /// </summary>
-    /// <remarks>
-    /// Gán danh sách tàu cho phép sử dụng trong một Level. Xóa cấu hình cũ và thay thế bằng danh sách mới.
-    /// </remarks>
-    /// <param name="id">ID của level</param>
-    /// <param name="configs">Danh sách tàu và số lượng</param>
-    [HttpPost("levels/{id}/ships")]
-    public async Task<IActionResult> ConfigureLevelShips(int id, [FromBody] List<LevelShipConfigRequestItem> configs)
-    {
-        var result = await _adminService.ConfigureLevelShipsAsync(id, configs);
-        if (!result)
-        {
-            return NotFound(new { message = "Level không tồn tại." });
-        }
-        return Ok(new { message = "Cập nhật cấu hình tàu thành công." });
-    }
-
-    /// <summary>
-    /// Quản lý Loại Tàu (Ship Types).
-    /// </summary>
-    /// <remarks>
-    /// Lấy danh sách tất cả các loại tàu có trong hệ thống để tham khảo ID khi cấu hình level.
-    /// </remarks>
-    [HttpGet("shiptypes")]
-    public async Task<IActionResult> GetShipTypes()
-    {
-        var types = await _adminService.GetShipTypesAsync();
-        return Ok(types);
+        var roles = _adminService.GetRoles();
+        return Ok(roles);
     }
 }
