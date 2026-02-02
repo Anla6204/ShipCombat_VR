@@ -6,7 +6,6 @@ namespace Battleship.API.Controllers;
 [ApiController]
 public class HealthController : ControllerBase
 {
-    // API này cực nhẹ, chỉ để giữ server sống
     [HttpGet]
     public IActionResult Get()
     {

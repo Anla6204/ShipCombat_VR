@@ -79,9 +79,9 @@ UpgradeLog.htm
 # ========================================
 # .NET Backend API (BE folder)
 # ========================================
-# Ignore build outputs
-**/bin/
-**/obj/
+# Ignore build outputs (Bắt cả chữ hoa Bin/Obj và chữ thường bin/obj ở mọi thư mục con)
+**[Bb]in/
+**[Oo]bj/
 
 # But keep BE project files
 !BE/**/*.csproj
