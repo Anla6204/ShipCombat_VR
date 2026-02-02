@@ -1,0 +1,11 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI/MainMenu.uss?fileID=7433441132597879392&amp;guid=a8ba01dc662b15348af4717de2ede032&amp;type=3#MainMenu"/>
+    <ui:VisualElement name="menu-root" class="menu-root" style="visibility: visible; display: flex; overflow: visible; opacity: 0.15;"/>
+    <ui:VisualElement name="menu-container" class="menu-container" style="height: 944px; width: 630px; margin-top: 100px;">
+        <ui:Button name="btn-play" text="Play" class="menu-button" style="height: 150px; width: 600px; margin-top: 30px; font-size: 88px;"/>
+        <ui:Button name="btn-settings" text="Settings" class="menu-button" style="height: 150px; width: 600px; margin-top: 50px; font-size: 88px;"/>
+        <ui:Button name="btn-tutorial" text="Tutorial" class="menu-button" style="width: 600px; height: 150px; margin-top: 60px; font-size: 88px;"/>
+        <ui:Button name="btn-exit" text="Exit" class="menu-button exit" style="width: 600px; height: 150px; margin-top: 60px; font-size: 88px;"/>
+    </ui:VisualElement>
+    <ui:Label name="menu-title" text="SHIPCOMBAT" class="menu-title" style="font-size: 122px; left: 40%;"/>
+</ui:UXML>

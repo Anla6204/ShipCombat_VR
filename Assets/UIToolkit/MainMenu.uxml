@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+  <ui:Style src="MainMenu.uss" />
+  <ui:VisualElement name="main-menu" class="menu-root">
+    <ui:VisualElement class="menu-container">
+      <ui:Label class="menu-title" text="Game Menu" />
+      <ui:Button class="menu-button" name="btn-play" text="Play" />
+      <ui:Button class="menu-button" name="btn-settings" text="Settings" />
+      <ui:Button class="menu-button" name="btn-tutorial" text="Tutorial" />
+      <ui:Button class="menu-button exit" name="btn-exit" text="Exit" />
+    </ui:VisualElement>
+
+    <ui:VisualElement name="settings-panel" class="placeholder-panel">
+      <ui:Label class="placeholder-text" text="Settings Placeholder" />
+    </ui:VisualElement>
+    <ui:VisualElement name="tutorial-panel" class="placeholder-panel">
+      <ui:Label class="placeholder-text" text="Tutorial Placeholder" />
+    </ui:VisualElement>
+  </ui:VisualElement>
+</ui:UXML>

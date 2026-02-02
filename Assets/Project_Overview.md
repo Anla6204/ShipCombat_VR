@@ -2,178 +2,193 @@
 ```markdown
 # 1. Project Overview
 
-**Project Title:** ShipCombat_VR
-
-**Project Type:** 3D immersive environment simulation with Starter Assets and third-party SUIMONO water system.
-
-**Target Platforms:** Standalone Windows 64-bit (VR compatible).
-
-**Render Pipeline:** High Definition Render Pipeline (HDRP High Fidelity).
-
-**Core Pillars / Features:**
-- HDRP-based realistic lighting and sky systems.
-- Third-person player controller derived from Unity StarterAssets.
-- Mobile-compatible virtual joystick and input system.
-- Ocean simulation and buoyancy physics using SUIMONO 2 system.
-- Modular test scenes for environment, water, and terrain rendering.
+**Project Type:** 3D Naval Combat Game Prototype featuring realistic water physics and islands.
+**Target Platforms:** Standalone Windows 64-bit.
+**Core Features / Pillars:**
+- Physically based ship combat and buoyancy using Suimono Water System.
+- Realistic HDRP lighting and sky setup with island terrain.
+- Third-person player controller integrated with Starter Assets.
+- Cinemachine-based camera follow system.
+- Modular ship prefabs with island environment and terrain physics.
+- Dynamic splash effects and water interactions.
+- VR-ready setup (from naming convention: ShipCombat_VR).
 
 # 2. Gameplay Flow / User Loop
 
-**Player Experience Flow:**
-1. **Startup** → Boot into entry scene `Assets/Scene/An.unity`.
-2. **Initialization** → Load terrain, ocean, player armature, and follow camera.
-3. **Gameplay Loop:** Exploration, movement, jump, and sprint using joystick or keyboard bindings.
-4. **Extended Environment Demos:** SUIMONO demo scenes simulate water interaction, buoyancy, and particle FX.
+**Major States:** Menu Scene → Map 1 (Gameplay) → Demo Scenes (Advanced Water Demo).
+**Core Loop:**
+- Player launches game and enters Menu scene.
+- Player interacts with a 3D setup, chooses map or ship.
+- Transition to Map 1 gameplay where PlayerArmature interacts with Island terrain and water simulation.
+- Real-time rendering of environment using HDRP.
+- Scene ends or resets via in-engine transitions between playable water combat setups.
 
-**Major States:**
-- Main Menu / Initialization (implicit in An.unity)
-- Active Gameplay (PlayerArmature active; Real-time camera follow)
-- Testing / Sandbox (Playground and SUIMONO demo environments)
-
-**State Transitions:** Loading occurs through scene reactivation or manual switching via Unity Editor (no runtime scene management yet configured).
+**State Transitions:**
+- Menu Scene (Assets/Scene/Menu.unity) loads Map 1.unity when starting gameplay.
+- Once gameplay ends or resets, transitions again to Menu Scene.
 
 # 3. Architecture (Runtime + Editor)
 
 **Runtime Systems:**
-- **ThirdPersonController.cs** manages locomotion, sprint, jump, and environmental collisions.
-- **UICanvasControllerInput.cs** sends axis data from UI_Virtual_Joystick to InputSystem.
-- **SUIMONO_Module** manages fluid dynamics, reflections, and caustics in demo scenes.
-- **Cinemachine** (PlayerFollowCamera/cm) handles smooth camera motion.
+- **Player System:** StarterAssets ThirdPersonController driving movement and camera control.
+- **Physics System:** Custom `BuoyancyOnWater.cs` and `WaterPhysicsTrigger.cs` handle water surface interaction.
+- **Visual FX System:** Suimono (fx_mist_waterfall, fx_Splash, fx_bubbles) generates environment particle effects.
+- **Camera System:** Cinemachine camera follow under PlayerFollowCamera.
+- **Input System:** New InputSystem setup via `StarterAssets.inputactions` and virtual joystick for mobile adaptation.
+- **Rendering Pipeline:** HDRP High Fidelity, configured via Settings/HDRP High Fidelity.asset.
 
 **Editor Tooling:**
-- HDRP settings for visual calibration.
-- Terrain editing via Terrain Layers in SUIMONO assets.
+- Scene organization by environment grouping.
+- HDRP VolumeProfiles for baked light and fog.
+- Modular prefabs for terrain, boats, islands.
 
-**Entry Points:** Initial scene `An.unity` executes environment rendering and initializes player prefab hierarchy.
+**Entry Points:**
+- Starting Scene: `Assets/Scene/Map 1.unity`.
+- Main controller: `ThirdPersonController.cs` under StarterAssets.
 
 **Patterns & Communication:**
-- Event-driven input via New Input System.
-- Prefab-based composition for modular components.
-- Direct scene hierarchy initialization—no custom scene manager script is observed.
+- Event-driven triggers (`WaterPhysicsTrigger.cs`) interact with the water controller via Collider/Trigger volumes.
+- Prefab reuse based on standard naming convention (rock01, PalmTreeSingle, Warship model sets).
+- Cinemachine and StarterAssets Input system combined using MVC-like separation (Input → Controller → Camera).
 
 # 4. Scene Overview & Responsibilities
 
-| Scene Name | Purpose |
-|-------------|----------|
-| An.unity | Main entry scene containing terrain, ocean, and player with HDRP lighting setup. |
-| Châu.unity, Mạnh.unity, Tâm.unity | Simple lighting and camera tests with environmental models. |
-| Playground.unity | Third-person controller sandbox for movement and camera validation. |
-| Suimono2_Advanced_Demo.unity | Full water system test (buoyancy, caustics, collisions, FX). |
-| Suimono2_Buoyancy_Demo.unity | Minimal buoyancy and slider-based water property control example. |
+**Scene List:**
+1. **Menu.unity:** Boot/Main Menu Scene.
+2. **Map 1.unity:** Main gameplay map – ocean, island terrain, warships, player character.
+3. **Playground.unity:** StarterAssets demo scene – general character control and platform physics.
+4. **Suimono2_Advanced_Demo.unity:** Advanced water and buoyancy examples.
+5. **Suimono2_Buoyancy_Demo.unity:** Simplified water buoyancy visualization.
 
-**Loading Strategy:** Single-scene loading pattern; each demo is self-contained.
+**Loading Strategy:** Single-scene loading flow (Menu → Map1, etc.). Occasional additive loading for demo visual effects.
 
 **Responsibilities:**
-- An.unity owns PlayerArmature, PlayerFollowCamera, and environmental rendering.
-- SUIMONO demo scenes own water surface prefabs and controller markers.
+- **Menu:** UI, sky, terrain display.
+- **Map 1:** Main combat gameplay logic – terrain, island and warships.
+- **Playground:** Physics testing ground, tutorial or debug zone.
+- **Suimono Demo Scenes:** Physics verification / water visual tuning.
 
 **Constraints:**
-- Water demo scenes require SUIMONO_Module prefab presence for proper function.
-- HDRP volume profiles must remain linked under Settings/HDRPDefaultResources.
+- Scenes expect correct HDRP Asset in GraphicsSettings.
+- Suimono module must be active for buoyancy physics.
+- Persistent prefabs: PlayerArmature, PlayerFollowCamera.
 
 # 5. UI System
 
-**Framework:** UGUI + Mobile Virtual Input Prefabs.
+**Framework:** UGUI and StarterAssets VirtualInput prefabs.
 
-**Key Components:**
-- **UI_Canvas_StarterAssetsInputs_Joysticks** handles look and move input.
-- **UI_EventSystem.prefab** provides input routing.
+**Navigation:**
+- Uses UI Canvas with joystick prefabs (`UI_Canvas_StarterAssetsInputs_Joysticks.prefab`).
+- Touch-based UI for mobile input overlay.
 
-**Navigation:** Manual activation of UI prefabs within mobile scene hierarchy.
+**Binding Logic:**
+- Input system actions bound through StarterAssets InputActionAsset.
+- UIVirtualJoystick and UIVirtualButton scripts control PlayerArmature via Input.
 
-**Binding Logic:** Input actions (`Move`, `Look`, `Jump`, `Sprint`) routed via `StarterAssetsInputs.cs` → `ThirdPersonController.cs`.
-
-**UI Style:** Circular bevel icons, high contrast sprites in `StarterAssets/Mobile/UI`. Designed for thumb-friendly radius spacing.
+**UI Style:**
+- Circular beveled icons (UI_Circle_Bevel_Base.png).
+- Faded circles and motion icons (UI_Circle_Faded.png).
+- Symbols for movement, look, sprint, and jump.
+- Consistent minimalist blue/grey HDRP color palette.
 
 # 6. Asset & Data Model
 
-**Art Direction:** Stylized realistic HDRP environment with reflective ocean shader, palm vegetation, and structured meshes.
+**Asset Style:**
+- 3D realistic-stylized maritime and tropical island assets.
+- HDRP lighting, physically-based materials (metallic-roughness). High poly, HD shaders.
 
 **Data Formats:**
-- ScriptableObjects for HDRP Profiles.
-- Prefabs for player, camera, environment props.
-- TextAssets for SUIMONO water presets.
+- Scene references, Prefabs for environment and ships.
+- ScriptableObjects: VolumeProfiles and Rendering assets.
+- Suimono presets stored as `.txt` configuration.
 
-**Asset Organization:** Structured folders per domain:
-- `StarterAssets/ThirdPersonController` for core logic and prefabs.
-- `SUIMONO - WATER SYSTEM 2` for water and environment resources.
-- `Art/` for island map textures and materials.
+**Asset Organization:**
+- `/Environment/` – core gameplay map.
+- `/Models/` – warship and island prefabs.
+- `/SUIMONO - WATER SYSTEM 2/` – all water physics and FX components.
+- `/StarterAssets/` – player controller and camera system.
 
-**Naming & Versioning:** Prefix conventions (`mat_`, `tex_`, `fx_`, `UI_`) with consistent case and underscores.
+**Naming & Versioning Rules:**
+- Prefabs start with prefix equal to category (PalmTree, Warship, Terrain).
+- Textures follow `texture_diffuse`, `texture_normal`, `texture_metallic-texture_roughness` naming.
+- Scene names reflect purpose (`Menu`, `Map 1`, `Playground`).
 
 # 7. Project Structure (Repo & Folder Taxonomy)
 
-**High-Level Layout:**
-- **Assets/** Main source directory.
-  - **StarterAssets/** – Default Unity third-person controller and mobile utilities.
-  - **SUIMONO - WATER SYSTEM 2/** – Third-party ocean and buoyancy system.
-  - **Settings/** – HDRP Global and Volume profiles.
-  - **Scene/** – Core gameplay scenes (An, Châu, Mạnh, Tâm).
-  - **Scenes/** – StarterAssets Playground demo.
-  - **Art/** – Simple map and material resources.
+**Folder Layout:**
+- Art (Textures/Materials)
+- Environment (Prefabs + Map assets)
+- Models (Ships/Islands/Trees)
+- Scripts (Gameplay logic)
+- SUIMONO - WATER SYSTEM 2 (Water, FX, Shaders, Audio)
+- StarterAssets (Player and mobile systems)
+- Scene (Menu and Map)
 
-**Conventions:** Prefab naming reflects scale or part (e.g., Box_350x250x200_Prefab). All materials use `mat_` prefix.
+**Content Locations:**
+- Prefabs for combat maps and objects in Environment.
+- Suimono prefabs under `/SUIMONO - WATER SYSTEM 2/PREFABS`.
+- Player controller and camera under `StarterAssets/ThirdPersonController`.
+
+**Conventions:**
+- Single terrain per environment.
+- “selected.glb” model imports follow consistent folder convention.
 
 # 8. Technical Dependencies
 
-**Unity Version:** 6000.3.3f1 NET_Standard_2_0 API level.
-
-**Render Pipeline:** HDRP High Fidelity with associated profiles under Settings.
-
-**Main Packages:**
-- com.unity.inputsystem (v1.17.0)
-- com.unity.cinemachine (v2.10.5)
-- com.unity.render-pipelines.high-definition (v17.3.0)
-- com.unity.visualscripting (v1.9.9)
-- com.unity.ai.toolkit (v1.5.0-pre.2)
-
-**Third-Party Integrations:**
-- **SUIMONO - Water System 2**
-- **StarterAssets ThirdPersonController Framework**
-
-No online services or multiplayer SDK observed.
+**Unity & Pipeline:** Unity 6000.3.3f1; HDRP High Fidelity.
+**Third-Party Packages:** Suimono Water System 2, StarterAssets ThirdPersonController, Cinemachine, TextMeshPro, InputSystem.
+**External Services:** None (Standalone game prototype).
 
 # 9. Build & Deployment
 
 **Build Steps:**
-1. Open `An.unity` as entry scene.
-2. Ensure HDRP asset reference in PlayerSettings → Graphics.
-3. Switch target platform to Windows64.
-4. Click **Build & Run**.
+1. Ensure HDRP asset assigned in GraphicsSettings.
+2. Open `Assets/Scene/Map 1.unity`.
+3. Go to File > Build Settings > StandaloneWindows64.
+4. Include Menu and Map 1 scenes.
+5. Press Build.
 
-**Supported Platforms:** StandaloneWindows64, HDRP-capable GPUs.
+**Supported Platforms:** Standalone Windows 64-bit (DirectX, HDRP compatible).
 
-**CI/CD:** Not configured; manual builds expected.
+**CI/CD:** None configured; manual build workflow.
 
-**Environment Requirements:** HDRP graphics cards (DX12-capable).
+**Environment Requirements:** Active HDRP, Suimono module prefab present.
 
 # 10. Style, Quality & Testing
 
-**Code Style:** Standard Unity C# style; MonoBehaviour naming follows PascalCase. Prefabs and input maps use camelCase for actions.
+**Code Style:**
+- C# scripts use PascalCase class names (e.g., `BuoyancyOnWater`).
+- Clean MonoBehaviour implementation; Start/Update lifecycle.
+- Public serialized fields for inspector exposure.
 
 **Performance Guidelines:**
-- Avoid excessive particle FX in HDRP.
-- Limit high-poly vegetation meshes.
-- Keep reflection probe count optimized.
+- HDRP volumetric fog optimization.
+- Avoid excessive real-time reflection probes.
+- Combine water physics computation under limited update frequency.
 
 **Testing Strategy:**
-- PlayMode testing via starter scenes.
-- Manual terrain, lighting, and physics checks via HDRP Profile toggles.
+- Manual in PlayMode for buoyancy and player control on island map.
+- EditMode tests via Unity Test Framework.
+- Sample scenes validate system integration (Playground, Suimono demos).
 
 **Validation Rules:**
-- Ensure Player prefab includes AnimatorController `StarterAssetsThirdPerson.controller`.
-- Verify InputActionAsset properly bound in `StarterAssets.inputactions`.
+- All prefabs must compile under HDRP.
+- Water shaders validated in Preview.
 
 # 11. Notes, Caveats & Gotchas
 
 **Known Issues:**
-- SUIMONO shader performance may lag on non-HDRP machines.
-- Scene references occasionally miss caustic camera linkage.
+- Suimono water effects can conflict with HDRP reflections.
+- High GPU cost under HDRP when running Volumetric Fog + Reflection.
 
-**Dependency Warnings:** Changing HDRP profiles without updating Volume Profiles may cause broken lighting.
+**Dependency Rules:**
+- If editing `BuoyancyOnWater.cs`, ensure water colliders updated.
+- Updating HDRP profile requires reassigning to VolumeProfile in scene.
 
-**Deprecated Systems:** None — SUIMONO v2.1 active.
+**Deprecated Systems:**
+- None identified; uses latest HDRP and InputSystem.
 
-**Platform Caveats:** VR mode not explicitly implemented yet.
-
+**Platform Caveats:**
+- HDRP may not run properly on low-end GPUs; disable volumetric fog for performance.
+- VR extension compatibility not fully tested.
 ```
