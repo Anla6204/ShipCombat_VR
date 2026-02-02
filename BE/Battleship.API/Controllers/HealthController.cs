@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Battleship.API.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/health")]
 [ApiController]
 public class HealthController : ControllerBase
 {

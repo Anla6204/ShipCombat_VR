@@ -7,7 +7,7 @@ using System.Security.Claims;
 namespace Battleship.API.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/player")]
 [Authorize] // Yêu cầu JWT Token
 public class PlayerController : ControllerBase
 {

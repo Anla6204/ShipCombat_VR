@@ -46,6 +46,7 @@ builder.Services.AddDbContext<BattleshipDbContext>(options =>
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IGameDataService, GameDataService>();
 builder.Services.AddScoped<IPlayerService, PlayerService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 
 // Add JWT Authentication
 var jwtSettings = builder.Configuration.GetSection("Jwt");
@@ -155,6 +156,35 @@ using (var scope = app.Services.CreateScope())
             else
             {
                 logger.LogInformation("✓ Database is up to date. No migrations needed.");
+            }
+            
+            // Seed Admin User
+            var adminUsername = "admin";
+            var existingAdmin = context.Users.FirstOrDefault(u => u.Username == adminUsername);
+            if (existingAdmin == null)
+            {
+                logger.LogInformation("Seeding Admin user...");
+                var adminUser = new User
+                {
+                    Username = adminUsername,
+                    PasswordHash = BCrypt.Net.BCrypt.HashPassword("123456"),
+                    Role = "Admin",
+                    CreatedAt = DateTime.UtcNow,
+                    Email = "admin@battleship.com"
+                };
+                context.Users.Add(adminUser);
+                context.SaveChanges();
+                logger.LogInformation("✓ Admin user seeded successfully!");
+            }
+            else
+            {
+               // Update Role if not Admin (Optional, but safe)
+               if (existingAdmin.Role != "Admin")
+               {
+                   existingAdmin.Role = "Admin";
+                   context.SaveChanges();
+                   logger.LogInformation("✓ Updated Role for existing admin user.");
+               }
             }
         }
         
