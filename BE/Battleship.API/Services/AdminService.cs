@@ -11,8 +11,8 @@ public interface IAdminService
     Task<GameLevel> CreateLevelAsync(CreateLevelRequest request);
     Task<GameLevel?> UpdateLevelAsync(int levelId, UpdateLevelRequest request);
     Task<bool> ConfigureLevelShipsAsync(int levelId, List<LevelShipConfigRequestItem> configs);
-    Task<bool> UpdateUserRoleAsync(int userId, string newRole);
-    Task<bool> UpdateUserStatusAsync(int userId, bool isActive);
+    Task<bool> UpdateUserRoleAsync(int userId, string newRole, int actorId, string actorRole);
+    Task<bool> UpdateUserStatusAsync(int userId, bool isActive, int actorId, string actorRole);
     Task<List<ShipTypeDto>> GetShipTypesAsync();
 }
 
@@ -179,22 +179,76 @@ public class AdminService : IAdminService
             ))
             .ToListAsync();
     }
-    public async Task<bool> UpdateUserRoleAsync(int userId, string newRole)
+    public async Task<bool> UpdateUserRoleAsync(int userId, string newRole, int actorId, string actorRole)
     {
         var user = await _context.Users.FindAsync(userId);
         if (user == null) return false;
 
+        // 1. Không ai được phép chỉnh sửa SuperAdmin
+        if (user.Role == "SuperAdmin")
+        {
+            if (userId == actorId)
+            {
+                throw new UnauthorizedAccessException("SuperAdmin không thể tự giáng cấp.");
+            }
+            throw new UnauthorizedAccessException("Không thể thay đổi quyền của SuperAdmin.");
+        }
+
+        // 2. Không ai được phép gán role SuperAdmin cho người khác
+        if (newRole == "SuperAdmin")
+        {
+            throw new UnauthorizedAccessException("Không thể gán quyền SuperAdmin.");
+        }
+
+        // 3. Logic phân quyền
+        if (actorRole == "Admin")
+        {
+            // Admin không thể chỉnh sửa Admin khác ("Nước sông không phạm nước giếng")
+            if (user.Role == "Admin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể thay đổi quyền của Admin khác.");
+            }
+            // Admin chỉ được phép nâng Player lên Admin, không được hạ Admin xuống Player
+            // (Tuy nhiên check trên đã chặn Admin đụng vào Admin rồi, nên việc hạ Admin là không thể)
+        }
+        
+        // SuperAdmin quyền lực tối thượng -> Pass qua hết các check trên
+        
         user.Role = newRole;
         await _context.SaveChangesAsync();
         return true;
     }
 
-    public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive)
+    public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive, int actorId, string actorRole)
     {
-        var user = await _context.Users.FindAsync(userId);
-        if (user == null) return false;
+        var targetUser = await _context.Users.FindAsync(userId);
+        if (targetUser == null) return false;
 
-        user.IsActive = isActive;
+        // 1. SuperAdmin không được tự sát
+        if (actorRole == "SuperAdmin" && userId == actorId && !isActive)
+        {
+             throw new UnauthorizedAccessException("SuperAdmin không thể tự hủy (ban chính mình).");
+        }
+
+        // 2. Logic phân quyền
+        if (actorRole == "Admin")
+        {
+            // Admin gặp SuperAdmin -> Chặn ("Phản thượng là chém đầu")
+            if (targetUser.Role == "SuperAdmin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể cấm SuperAdmin.");
+            }
+
+            // Admin gặp Admin -> Chặn ("Nước sông không phạm nước giếng")
+            if (targetUser.Role == "Admin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể cấm Admin khác.");
+            }
+            
+            // Admin gặp Player -> OK ("Đúng nhiệm vụ")
+        }
+
+        targetUser.IsActive = isActive;
         await _context.SaveChangesAsync();
         return true;
     }

@@ -7,7 +7,7 @@ namespace Battleship.API.Controllers;
 
 [ApiController]
 [Route("api/admin")]
-[Authorize(Roles = "Admin")]
+[Authorize(Roles = "Admin,SuperAdmin")] // Cho phép cả 2 role truy cập, logic chi tiết xử lý bên trong Service
 public class AdminController : ControllerBase
 {
     private readonly IAdminService _adminService;
@@ -18,22 +18,33 @@ public class AdminController : ControllerBase
     }
 
     /// <summary>
-    /// Update User Role (Admin only).
+    /// Update User Role (Admin/SuperAdmin).
     /// </summary>
     /// <remarks>
-    /// Thay đổi quyền hạn của user (VD: Player -> Admin).
+    /// Thay đổi quyền hạn của user. SuperAdmin có toàn quyền (trừ tự sát/tạo SuperAdmin khác). Admin chỉ được thăng cấp Player.
     /// </remarks>
     /// <param name="id">ID của user cần sửa</param>
     /// <param name="request">Role mới</param>
     [HttpPut("users/{id}/role")]
     public async Task<IActionResult> UpdateUserRole(int id, [FromBody] UpdateUserRoleRequest request)
     {
-        var result = await _adminService.UpdateUserRoleAsync(id, request.Role);
-        if (!result)
+        // Get Actor Info
+        var actorId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+        var actorRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
+
+        try 
         {
-            return NotFound(new { message = "User không tồn tại." });
+            var result = await _adminService.UpdateUserRoleAsync(id, request.Role, actorId, actorRole);
+            if (!result)
+            {
+                return NotFound(new { message = "User không tồn tại." });
+            }
+            return Ok(new { message = $"Cập nhật role thành công. Role mới: {request.Role}" });
         }
-        return Ok(new { message = $"Cập nhật role thành công. Role mới: {request.Role}" });
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
     }
 
     /// <summary>
@@ -47,13 +58,24 @@ public class AdminController : ControllerBase
     [HttpPut("users/{id}/status")]
     public async Task<IActionResult> UpdateUserStatus(int id, [FromBody] UpdateUserStatusRequest request)
     {
-        var result = await _adminService.UpdateUserStatusAsync(id, request.IsActive);
-        if (!result)
+        // Get Actor Info
+        var actorId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+        var actorRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)!.Value;
+
+        try
         {
-            return NotFound(new { message = "User không tồn tại." });
+            var result = await _adminService.UpdateUserStatusAsync(id, request.IsActive, actorId, actorRole);
+            if (!result)
+            {
+                return NotFound(new { message = "User không tồn tại." });
+            }
+            var status = request.IsActive ? "Active" : "Banned";
+            return Ok(new { message = $"Cập nhật trạng thái thành công. Trạng thái mới: {status}" });
         }
-        var status = request.IsActive ? "Active" : "Banned";
-        return Ok(new { message = $"Cập nhật trạng thái thành công. Trạng thái mới: {status}" });
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(403, new { message = ex.Message });
+        }
     }
 
     /// <summary>

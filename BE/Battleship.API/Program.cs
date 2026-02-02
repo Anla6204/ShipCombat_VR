@@ -187,7 +187,7 @@ using (var scope = app.Services.CreateScope())
                 {
                     Username = adminUsername,
                     PasswordHash = BCrypt.Net.BCrypt.HashPassword("123456"),
-                    Role = "Admin",
+                    Role = "SuperAdmin",
                     CreatedAt = DateTime.UtcNow,
                     Email = "admin@battleship.com"
                 };
@@ -197,12 +197,12 @@ using (var scope = app.Services.CreateScope())
             }
             else
             {
-               // Update Role if not Admin (Optional, but safe)
-               if (existingAdmin.Role != "Admin")
+               // Update Role if not SuperAdmin
+               if (existingAdmin.Role != "SuperAdmin")
                {
-                   existingAdmin.Role = "Admin";
+                   existingAdmin.Role = "SuperAdmin";
                    context.SaveChanges();
-                   logger.LogInformation("✓ Updated Role for existing admin user.");
+                   logger.LogInformation("✓ Updated Role for existing admin user to SuperAdmin.");
                }
             }
         }
