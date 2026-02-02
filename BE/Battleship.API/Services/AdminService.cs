@@ -8,12 +8,9 @@ public interface IAdminService
 {
     Task<(List<UserDto> Users, int TotalCount)> GetUsersAsync(int page, int size, string? keyword);
     Task<UserDetailDto?> GetUserDetailAsync(int userId);
-    Task<GameLevel> CreateLevelAsync(CreateLevelRequest request);
-    Task<GameLevel?> UpdateLevelAsync(int levelId, UpdateLevelRequest request);
-    Task<bool> ConfigureLevelShipsAsync(int levelId, List<LevelShipConfigRequestItem> configs);
-    Task<bool> UpdateUserRoleAsync(int userId, string newRole);
-    Task<bool> UpdateUserStatusAsync(int userId, bool isActive);
-    Task<List<ShipTypeDto>> GetShipTypesAsync();
+    Task<bool> UpdateUserRoleAsync(int userId, string newRole, int actorId, string actorRole);
+    Task<bool> UpdateUserStatusAsync(int userId, bool isActive, int actorId, string actorRole);
+    List<RoleResponse> GetRoles();
 }
 
 public class AdminService : IAdminService
@@ -107,94 +104,86 @@ public class AdminService : IAdminService
         );
     }
 
-    public async Task<GameLevel> CreateLevelAsync(CreateLevelRequest request)
+    public List<RoleResponse> GetRoles()
     {
-        var level = new GameLevel
+        return new List<RoleResponse>
         {
-            LevelName = request.LevelName,
-            BoardSize = request.BoardSize,
-            TimeLimit = request.TimeLimit
+            new RoleResponse("Player", "Người chơi bình thường"),
+            new RoleResponse("Admin", "Được phép quản lý game"),
+            new RoleResponse("SuperAdmin", "Quyền lực tối thượng")
         };
-
-        _context.GameLevels.Add(level);
-        await _context.SaveChangesAsync();
-        return level;
     }
 
-    public async Task<GameLevel?> UpdateLevelAsync(int levelId, UpdateLevelRequest request)
-    {
-        var level = await _context.GameLevels.FindAsync(levelId);
-        if (level == null) return null;
-
-        level.BoardSize = request.BoardSize;
-        level.TimeLimit = request.TimeLimit;
-
-        await _context.SaveChangesAsync();
-        return level;
-    }
-
-    public async Task<bool> ConfigureLevelShipsAsync(int levelId, List<LevelShipConfigRequestItem> configs)
-    {
-        using var transaction = await _context.Database.BeginTransactionAsync();
-        try
-        {
-            // 1. Kiểm tra Level tồn tại
-            var levelExists = await _context.GameLevels.AnyAsync(l => l.LevelId == levelId);
-            if (!levelExists) return false;
-
-            // 2. Xóa config cũ
-            var oldConfigs = await _context.LevelShipConfigs.Where(c => c.LevelId == levelId).ToListAsync();
-            _context.LevelShipConfigs.RemoveRange(oldConfigs);
-            await _context.SaveChangesAsync();
-
-            // 3. Thêm config mới
-            var newConfigs = configs.Select(c => new LevelShipConfig
-            {
-                LevelId = levelId,
-                ShipTypeId = c.ShipTypeId,
-                Quantity = c.Quantity
-            }).ToList();
-
-            _context.LevelShipConfigs.AddRange(newConfigs);
-            await _context.SaveChangesAsync();
-
-            await transaction.CommitAsync();
-            return true;
-        }
-        catch (Exception)
-        {
-            await transaction.RollbackAsync();
-            throw; // Re-throw để Controller xử lý hoặc log
-        }
-    }
-
-    public async Task<List<ShipTypeDto>> GetShipTypesAsync()
-    {
-        return await _context.ShipTypes
-            .Select(s => new ShipTypeDto(
-                s.ShipTypeId,
-                s.ShipName,
-                s.Size,
-                s.ModelCode
-            ))
-            .ToListAsync();
-    }
-    public async Task<bool> UpdateUserRoleAsync(int userId, string newRole)
+    public async Task<bool> UpdateUserRoleAsync(int userId, string newRole, int actorId, string actorRole)
     {
         var user = await _context.Users.FindAsync(userId);
         if (user == null) return false;
 
+        // 1. Không ai được phép chỉnh sửa SuperAdmin
+        if (user.Role == "SuperAdmin")
+        {
+            if (userId == actorId)
+            {
+                throw new UnauthorizedAccessException("SuperAdmin không thể tự giáng cấp.");
+            }
+            throw new UnauthorizedAccessException("Không thể thay đổi quyền của SuperAdmin.");
+        }
+
+        // 2. Không ai được phép gán role SuperAdmin cho người khác
+        if (newRole == "SuperAdmin")
+        {
+            throw new UnauthorizedAccessException("Không thể gán quyền SuperAdmin.");
+        }
+
+        // 3. Logic phân quyền
+        if (actorRole == "Admin")
+        {
+            // Admin không thể chỉnh sửa Admin khác ("Nước sông không phạm nước giếng")
+            if (user.Role == "Admin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể thay đổi quyền của Admin khác.");
+            }
+            // Admin chỉ được phép nâng Player lên Admin, không được hạ Admin xuống Player
+            // (Tuy nhiên check trên đã chặn Admin đụng vào Admin rồi, nên việc hạ Admin là không thể)
+        }
+        
+        // SuperAdmin quyền lực tối thượng -> Pass qua hết các check trên
+        
         user.Role = newRole;
         await _context.SaveChangesAsync();
         return true;
     }
 
-    public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive)
+    public async Task<bool> UpdateUserStatusAsync(int userId, bool isActive, int actorId, string actorRole)
     {
-        var user = await _context.Users.FindAsync(userId);
-        if (user == null) return false;
+        var targetUser = await _context.Users.FindAsync(userId);
+        if (targetUser == null) return false;
 
-        user.IsActive = isActive;
+        // 1. SuperAdmin không được tự sát
+        if (actorRole == "SuperAdmin" && userId == actorId && !isActive)
+        {
+             throw new UnauthorizedAccessException("SuperAdmin không thể tự hủy (ban chính mình).");
+        }
+
+        // 2. Logic phân quyền
+        if (actorRole == "Admin")
+        {
+            // Admin gặp SuperAdmin -> Chặn ("Phản thượng là chém đầu")
+            if (targetUser.Role == "SuperAdmin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể cấm SuperAdmin.");
+            }
+
+            // Admin gặp Admin -> Chặn ("Nước sông không phạm nước giếng")
+            if (targetUser.Role == "Admin")
+            {
+                 throw new UnauthorizedAccessException("Admin không thể cấm Admin khác.");
+            }
+            
+            // Admin gặp Player -> OK ("Đúng nhiệm vụ")
+        }
+
+        targetUser.IsActive = isActive;
         await _context.SaveChangesAsync();
         return true;
     }
