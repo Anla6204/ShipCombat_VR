@@ -374,15 +374,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -390,11 +390,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 13.6
+      value: 25.4
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 305.7
+      value: 238.4
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalRotation.w
@@ -459,7 +459,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e7ab7964e01a1b44b20ccf1f13ef455, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuoyancyOnWater
-  waterLevel: 11
+  waterLevel: 20
   floatStrength: 9.8
   damping: 5
 --- !u!65 &293285094
@@ -1055,6 +1055,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WaterPhysicsTrigger
   splashEffect: {fileID: 5544831148425542368, guid: bd7fe70a5aae3a44d851b1ca878ef4bb, type: 3}
   splashForce: 10
+  splashOffsetY: 0.5
 --- !u!64 &1280239591
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -1309,7 +1310,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8e7ab7964e01a1b44b20ccf1f13ef455, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuoyancyOnWater
-  waterLevel: 11
+  waterLevel: 20
   floatStrength: 9.8
   damping: 5
 --- !u!65 &1411386507
@@ -1370,15 +1371,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.x
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.y
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalScale.z
-      value: 20
+      value: 60
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.x
@@ -1386,7 +1387,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 11.58
+      value: 30.5
       objectReference: {fileID: 0}
     - target: {fileID: 7327685786328368125, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
       propertyPath: m_LocalPosition.z
