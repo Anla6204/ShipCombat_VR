@@ -1,6 +1,0 @@
-@Battleship.API_HostAddress = http://localhost:5173
-
-GET {{Battleship.API_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
