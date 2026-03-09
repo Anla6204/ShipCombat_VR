@@ -3,11 +3,21 @@ using System.Collections.Generic;
 
 public class GridManager : MonoBehaviour
 {
-    public const int GridSize = 9;
+    public int gridSize = 10;
     public float cellSize = 10f; // Larger cell size for visibility
     public float shipVerticalOffset = 1.0f; // Lift ships above the grid
 
-    private ShipComponent[,] grid = new ShipComponent[GridSize, GridSize];
+    private ShipComponent[,] grid;
+
+    private void Awake()
+    {
+        InitializeGrid();
+    }
+
+    public void InitializeGrid()
+    {
+        grid = new ShipComponent[gridSize, gridSize];
+    }
 
     [System.Serializable]
     public enum Orientation
@@ -18,12 +28,14 @@ public class GridManager : MonoBehaviour
 
     public bool CanPlaceShip(int x, int y, int length, Orientation orientation)
     {
+        if (grid == null) InitializeGrid();
+
         for (int i = 0; i < length; i++)
         {
             int checkX = x + (orientation == Orientation.Horizontal ? i : 0);
             int checkY = y + (orientation == Orientation.Vertical ? i : 0);
 
-            if (checkX < 0 || checkX >= GridSize || checkY < 0 || checkY >= GridSize)
+            if (checkX < 0 || checkX >= gridSize || checkY < 0 || checkY >= gridSize)
                 return false; 
 
             if (grid[checkX, checkY] != null)
@@ -34,6 +46,7 @@ public class GridManager : MonoBehaviour
 
     public bool PlaceShip(ShipComponent ship, int x, int y, Orientation orientation)
     {
+        if (grid == null) InitializeGrid();
         if (!CanPlaceShip(x, y, ship.length, orientation))
             return false;
 
@@ -130,7 +143,7 @@ public class GridManager : MonoBehaviour
         x = Mathf.FloorToInt((localPos.x + cellSize / 2f) / cellSize);
         y = Mathf.FloorToInt((localPos.z + cellSize / 2f) / cellSize);
 
-        return x >= 0 && x < GridSize && y >= 0 && y < GridSize;
+        return x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
     [ContextMenu("Generate Visual Grid")]
@@ -141,9 +154,9 @@ public class GridManager : MonoBehaviour
         foreach (Transform child in transform) children.Add(child.gameObject);
         children.ForEach(c => DestroyImmediate(c));
 
-        for (int x = 0; x < GridSize; x++)
+        for (int x = 0; x < gridSize; x++)
         {
-            for (int y = 0; y < GridSize; y++)
+            for (int y = 0; y < gridSize; y++)
             {
                 GameObject cellObj = GameObject.CreatePrimitive(PrimitiveType.Plane);
                 cellObj.name = $"Tile_{x}_{y}";
@@ -173,9 +186,9 @@ public class GridManager : MonoBehaviour
     private void OnDrawGizmos()
     {
         Gizmos.color = Color.cyan;
-        for (int x = 0; x < GridSize; x++)
+        for (int x = 0; x < gridSize; x++)
         {
-            for (int y = 0; y < GridSize; y++)
+            for (int y = 0; y < gridSize; y++)
             {
                 Gizmos.DrawWireCube(transform.position + new Vector3(x * cellSize, 0, y * cellSize), new Vector3(cellSize, 0.1f, cellSize));
             }
