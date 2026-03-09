@@ -32,13 +32,36 @@ public class ShipComponent : MonoBehaviour
             Debug.Log("<color=orange>BOOM! " + shipName + " has been SUNK!</color>");
             OnShipSunk?.Invoke(this);
             
-            var renderers = GetComponentsInChildren<Renderer>(true);
-            foreach (var r in renderers)
+            // Reveal all parts of the ship and make them dark
+            Renderer[] renderers = GetComponentsInChildren<Renderer>(true);
+            foreach (Renderer r in renderers)
             {
-                if (r.gameObject.name.Contains("Tile") || r.gameObject.name.Contains("Marker")) continue;
+                // Skip grid tiles or markers
+                if (r.gameObject.name.Contains("Tile") || r.gameObject.name.Contains("Marker") || r.gameObject.name.Contains("Cell")) continue;
+                
                 r.enabled = true;
-                if (r.material.HasProperty("_BaseColor")) r.material.SetColor("_BaseColor", Color.black);
-                else r.material.color = Color.black;
+                
+                // Affect all material slots in the renderer
+                Material[] mats = r.materials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    // Tắt màu gốc
+                    if (mats[i].HasProperty("_BaseColor"))
+                    {
+                        mats[i].SetColor("_BaseColor", Color.black);
+                    }
+                    else
+                    {
+                        mats[i].color = Color.black;
+                    }
+
+                    // Tắt cả ánh sáng tự thân (Emission) nếu có
+                    if (mats[i].HasProperty("_EmissiveColor"))
+                    {
+                        mats[i].SetColor("_EmissiveColor", Color.black);
+                    }
+                }
+                r.materials = mats; // Re-assign to apply changes
             }
         }
     }

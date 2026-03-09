@@ -58,14 +58,28 @@ public class BattleManager : MonoBehaviour
     {
         GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         marker.name = isHit ? "Marker_Hit" : "Marker_Miss";
+        
+        // Remove collider so it doesn't interfere with raycasts
         Destroy(marker.GetComponent<SphereCollider>());
-        marker.transform.position = gridManager.GetWorldPosition(ownerId, x, y, 1, GridManager.Orientation.Horizontal);
-        marker.transform.localScale = Vector3.one * 3f;
+
+        // Position at grid cell center, slightly above the grid
+        Vector3 basePos = gridManager.GetWorldPosition(ownerId, x, y, 1, GridManager.Orientation.Horizontal);
+        marker.transform.position = basePos + Vector3.up * 1.5f; 
+        marker.transform.localScale = Vector3.one * 3f; 
+
         Renderer r = marker.GetComponent<Renderer>();
         if (r != null)
         {
             Material mat = new Material(Shader.Find("HDRP/Lit"));
-            mat.SetColor("_BaseColor", isHit ? Color.red : Color.white);
+            Color markerColor = isHit ? Color.red : Color.white;
+            mat.SetColor("_BaseColor", markerColor);
+            
+            if (isHit)
+            {
+                mat.EnableKeyword("_EMISSIVE_COLOR_WINDOWS");
+                mat.SetColor("_EmissiveColor", Color.red * 2f);
+            }
+            
             r.material = mat;
         }
     }

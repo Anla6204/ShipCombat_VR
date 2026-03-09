@@ -209,7 +209,17 @@ public class ShipPlacementController : MonoBehaviour
         Bounds localBounds = gridManager.GetLocalBounds(shipObj);
         float modelLength = Mathf.Max(localBounds.size.x, localBounds.size.z);
         if (modelLength < 0.1f) modelLength = 1.0f;
-        shipObj.transform.localScale = Vector3.one * (tileLength * gridManager.cellSize / modelLength);
+        
+        float baseScale = (tileLength * gridManager.cellSize / modelLength);
+        shipObj.transform.localScale = Vector3.one * baseScale;
+
+        // Đặc biệt: Nếu là tàu 5 ô, bóp chiều rộng (X) lại một chút để không bị lấn sang ô bên cạnh
+        if (tileLength == 5)
+        {
+            Vector3 currentScale = shipObj.transform.localScale;
+            currentScale.x *= 0.8f;
+            shipObj.transform.localScale = currentScale;
+        }
     }
 
     void UpdatePreview()
