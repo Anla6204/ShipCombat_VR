@@ -99,6 +99,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7327685786328368125}
+  - component: {fileID: 1068237539410340832}
   m_Layer: 0
   m_Name: Warship
   m_TagString: Untagged
@@ -122,3 +123,21 @@ Transform:
   - {fileID: 4244262533881192493}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1068237539410340832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7934473748442449568}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 923b5fbd8cc0b9f47b5a9f7667e18071, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipComponent
+  shipName: Warship
+  length: 4
+  orientation: 0
+  originX: -1
+  originY: -1
+  currentHealth: 0
