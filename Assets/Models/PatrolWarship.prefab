@@ -50,6 +50,7 @@ MonoBehaviour:
   orientation: 0
   originX: -1
   originY: -1
+  ownerId: 0
   currentHealth: 0
 --- !u!1 &4187200941166066527
 GameObject:

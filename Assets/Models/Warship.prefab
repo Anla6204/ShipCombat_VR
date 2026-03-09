@@ -140,4 +140,5 @@ MonoBehaviour:
   orientation: 0
   originX: -1
   originY: -1
+  ownerId: 0
   currentHealth: 0

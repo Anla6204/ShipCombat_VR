@@ -1,104 +1,204 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections;
 using System.Collections.Generic;
 
 public class ShipPlacementController : MonoBehaviour
 {
     public GridManager gridManager;
-    public List<GameObject> shipPrefabs;
+    public List<GameObject> shipPrefabs; 
     
-    private int currentShipIndex = 0;
+    // Inventory: 2x Tàu 2, 1x Tàu 3, 1x Tàu 4, 1x Tàu 5
+    private int[] inventory = { 2, 1, 1, 1 };
+    private int currentShipIndex = 0; 
     private GridManager.Orientation currentOrientation = GridManager.Orientation.Horizontal;
     private GameObject previewShip;
+    private int totalPlaced = 0;
 
-    void Start()
+    void Awake()
     {
-        if (gridManager == null)
-            gridManager = FindFirstObjectByType<GridManager>();
-            
-        UpdatePreview();
+        // Khởi tạo cứng để tránh giá trị sai từ Inspector
+        inventory = new int[] { 2, 1, 1, 1 };
+    }
+
+    void Start() 
+    { 
+        if (gridManager == null) gridManager = FindFirstObjectByType<GridManager>();
+        AutoSelectAvailableShip();
+        UpdatePreview(); 
+    }
+
+    void AutoSelectAvailableShip()
+    {
+        // Tìm loại tàu đầu tiên còn trong kho
+        for (int i = 0; i < inventory.Length; i++)
+        {
+            if (inventory[i] > 0)
+            {
+                currentShipIndex = i;
+                return;
+            }
+        }
     }
 
     void Update()
     {
-        if (gridManager == null) return;
+        if (gridManager == null || BattleTurnManager.Instance == null || BattleTurnManager.Instance.currentGameState != GameState.Placement) 
+        {
+            if (previewShip != null) Destroy(previewShip);
+            return;
+        }
+
+        if (totalPlaced >= 5) 
+        {
+            if (previewShip != null) Destroy(previewShip);
+            return;
+        }
 
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         if (keyboard == null || mouse == null) return;
 
-        // Toggle Orientation with 'R'
-        if (keyboard.rKey.wasPressedThisFrame)
-        {
-            currentOrientation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
-                GridManager.Orientation.Vertical : GridManager.Orientation.Horizontal;
-            UpdatePreview();
-        }
+        // Chọn tàu (1-4). Chỉ cho phép đổi nếu tàu đó CÒN trong kho.
+        int targetIndex = -1;
+        if (keyboard.digit1Key.wasPressedThisFrame) targetIndex = 0;
+        else if (keyboard.digit2Key.wasPressedThisFrame) targetIndex = 1;
+        else if (keyboard.digit3Key.wasPressedThisFrame) targetIndex = 2;
+        else if (keyboard.digit4Key.wasPressedThisFrame) targetIndex = 3;
 
-        // Switch Ship with numbers 1-5
-        for (int i = 0; i < shipPrefabs.Count; i++)
+        if (targetIndex != -1 && targetIndex < inventory.Length)
         {
-            Key key = (Key)((int)Key.Digit1 + i);
-            if (keyboard[key].wasPressedThisFrame)
+            if (inventory[targetIndex] > 0)
             {
-                currentShipIndex = i;
+                currentShipIndex = targetIndex;
                 UpdatePreview();
+                Debug.Log("Chuyển sang tàu loại " + (targetIndex + 2) + " ô. Còn lại: " + inventory[targetIndex]);
+            }
+            else
+            {
+                Debug.LogWarning("Tàu loại " + (targetIndex + 2) + " ô đã hết hàng!");
             }
         }
 
-        // Mouse Raycast
-        Vector2 mousePos = mouse.position.ReadValue();
-        Ray ray = Camera.main.ScreenPointToRay(mousePos);
+        // Xoay tàu
+        if (keyboard.rKey.wasPressedThisFrame) 
+        { 
+            currentOrientation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
+                GridManager.Orientation.Vertical : GridManager.Orientation.Horizontal; 
+            UpdatePreview(); 
+        }
+
+        // Đặt tàu
+        Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
-            if (gridManager.GetGridPosition(hit.point, out int x, out int y))
+            if (gridManager.GetGridPosition(hit.point, out int ownerId, out int x, out int y))
             {
-                if (shipPrefabs == null || shipPrefabs.Count == 0 || currentShipIndex >= shipPrefabs.Count) return;
-
-                GameObject currentPrefab = shipPrefabs[currentShipIndex];
-                if (currentPrefab == null) return;
-
-                ShipComponent shipCompOnPrefab = currentPrefab.GetComponent<ShipComponent>();
-                if (shipCompOnPrefab == null) return;
-
-                int length = shipCompOnPrefab.length;
-                bool canPlace = gridManager.CanPlaceShip(x, y, length, currentOrientation);
-                
-                if (previewShip == null) UpdatePreview();
-                if (previewShip == null) return;
-
-                // Adjust rotation based on growth direction
-                // Growth along X (Horizontal) -> 90 deg rotation to face X
-                // Growth along Z (Vertical) -> 0 deg rotation to face Z
-                previewShip.transform.rotation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
-                    Quaternion.Euler(0, 90, 0) : Quaternion.identity;
-
-                // Uniform scale based on local bounds
-                AdjustShipScale(previewShip, length);
-
-                // Position preview based on its center
-                previewShip.transform.position = gridManager.GetWorldPosition(x, y, length, currentOrientation, previewShip);
-
-                // Highlight validity
-                UpdatePreviewColor(canPlace);
-
-                // Place on click
-                if (mouse.leftButton.wasPressedThisFrame && canPlace)
+                if (ownerId == 0) // Lưới người chơi
                 {
-                    GameObject newShipObj = Instantiate(currentPrefab);
-                    newShipObj.transform.rotation = previewShip.transform.rotation;
-                    AdjustShipScale(newShipObj, length);
+                    // KIỂM TRA LẠI KHO HÀNG TRƯỚC KHI XỬ LÝ
+                    if (inventory[currentShipIndex] <= 0)
+                    {
+                        AutoSelectAvailableShip();
+                        UpdatePreview();
+                        return;
+                    }
+
+                    GameObject currentPrefab = shipPrefabs[currentShipIndex];
+                    int length = currentPrefab.GetComponent<ShipComponent>().length;
+                    bool canPlace = gridManager.CanPlaceShip(0, x, y, length, currentOrientation);
                     
-                    ShipComponent shipComp = newShipObj.GetComponent<ShipComponent>();
-                    if (gridManager.PlaceShip(shipComp, x, y, currentOrientation))
+                    if (previewShip == null) UpdatePreview();
+                    
+                    previewShip.transform.rotation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
+                        Quaternion.Euler(0, 90, 0) : Quaternion.identity;
+                    AdjustShipScale(previewShip, length);
+                    previewShip.transform.position = gridManager.GetWorldPosition(0, x, y, length, currentOrientation, previewShip);
+
+                    UpdatePreviewColor(canPlace);
+
+                    // THỰC HIỆN ĐẶT TÀU
+                    if (mouse.leftButton.wasPressedThisFrame && canPlace)
                     {
-                        newShipObj.transform.position = gridManager.GetWorldPosition(x, y, length, currentOrientation, newShipObj);
-                        Debug.Log($"Placed {shipComp.shipName} at ({x}, {y})");
+                        if (TryFinalPlace(currentPrefab, x, y, currentOrientation))
+                        {
+                            inventory[currentShipIndex]--;
+                            totalPlaced++;
+                            
+                            Debug.Log("Đã đặt tàu. Kho hiện tại: [" + inventory[0] + "," + inventory[1] + "," + inventory[2] + "," + inventory[3] + "]");
+
+                            if (totalPlaced >= 5)
+                            {
+                                StartCoroutine(ProceedToBattlePhase());
+                            }
+                            else
+                            {
+                                if (inventory[currentShipIndex] <= 0) AutoSelectAvailableShip();
+                                UpdatePreview();
+                            }
+                        }
                     }
-                    else
+                }
+            }
+        }
+    }
+
+    bool TryFinalPlace(GameObject prefab, int x, int y, GridManager.Orientation orientation)
+    {
+        GameObject newShipObj = Instantiate(prefab);
+        ShipComponent shipComp = newShipObj.GetComponent<ShipComponent>();
+        AdjustShipScale(newShipObj, shipComp.length);
+        
+        if (gridManager.PlaceShip(0, shipComp, x, y, orientation))
+        {
+            ShipManager.Instance.RegisterShip(shipComp, 0);
+            return true;
+        }
+        else
+        {
+            Destroy(newShipObj);
+            return false;
+        }
+    }
+
+    IEnumerator ProceedToBattlePhase()
+    {
+        if (previewShip != null) Destroy(previewShip);
+        Debug.Log("ĐÃ ĐẶT XONG 5 TÀU. ĐANG CHUẨN BỊ CHIẾN ĐẤU...");
+        AutoPlaceEnemyShips();
+        yield return new WaitForSeconds(1f);
+        BattleTurnManager.Instance.ChangeGameState(GameState.Battle);
+    }
+
+    void AutoPlaceEnemyShips()
+    {
+        int[] enemyInv = { 2, 1, 1, 1 };
+        for (int i = 0; i < enemyInv.Length; i++)
+        {
+            for (int j = 0; j < enemyInv[i]; j++)
+            {
+                GameObject prefab = shipPrefabs[i];
+                int length = prefab.GetComponent<ShipComponent>().length;
+                int rx, ry; GridManager.Orientation ro;
+                int attempts = 0;
+                do { 
+                    rx = Random.Range(0, gridManager.gridSize); 
+                    ry = Random.Range(0, gridManager.gridSize); 
+                    ro = (Random.value > 0.5f) ? GridManager.Orientation.Horizontal : GridManager.Orientation.Vertical; 
+                    attempts++;
+                } while (!gridManager.CanPlaceShip(1, rx, ry, length, ro) && attempts < 100);
+                
+                if (attempts < 100) 
+                {
+                    GameObject eShip = Instantiate(prefab);
+                    ShipComponent eComp = eShip.GetComponent<ShipComponent>();
+                    AdjustShipScale(eShip, length);
+                    if (gridManager.PlaceShip(1, eComp, rx, ry, ro))
                     {
-                        Destroy(newShipObj);
+                        ShipManager.Instance.RegisterShip(eComp, 1);
+                        foreach (var r in eShip.GetComponentsInChildren<Renderer>()) r.enabled = false;
                     }
+                    else Destroy(eShip);
                 }
             }
         }
@@ -106,47 +206,36 @@ public class ShipPlacementController : MonoBehaviour
 
     void AdjustShipScale(GameObject shipObj, int tileLength)
     {
-        // Use local bounds to avoid rotation-induced expansion in world space
         Bounds localBounds = gridManager.GetLocalBounds(shipObj);
-
-        // Standard ships are long along Z or X. Use the largest dimension for scaling.
         float modelLength = Mathf.Max(localBounds.size.x, localBounds.size.z);
         if (modelLength < 0.1f) modelLength = 1.0f;
-
-        float targetWorldLength = tileLength * gridManager.cellSize;
-        
-        // Calculate uniform scale factor
-        float scaleFactor = targetWorldLength / modelLength;
-
-        // Apply uniform scale to avoid distortion
-        shipObj.transform.localScale = Vector3.one * scaleFactor;
+        shipObj.transform.localScale = Vector3.one * (tileLength * gridManager.cellSize / modelLength);
     }
 
     void UpdatePreview()
     {
         if (previewShip != null) Destroy(previewShip);
-        if (shipPrefabs == null || shipPrefabs.Count == 0 || currentShipIndex >= shipPrefabs.Count) return;
-
-        GameObject currentPrefab = shipPrefabs[currentShipIndex];
-        if (currentPrefab == null) return;
-
-        previewShip = Instantiate(currentPrefab);
-        previewShip.name = "ShipPreview";
         
-        var colliders = previewShip.GetComponentsInChildren<Collider>();
-        foreach (var c in colliders) c.enabled = false;
-        
-        UpdatePreviewColor(true);
+        // Nếu loại đang chọn hết hàng, tự tìm loại khác
+        if (inventory[currentShipIndex] <= 0) AutoSelectAvailableShip();
+
+        if (totalPlaced < 5 && inventory[currentShipIndex] > 0)
+        {
+            previewShip = Instantiate(shipPrefabs[currentShipIndex]);
+            previewShip.name = "PlacementPreview";
+            foreach (var c in previewShip.GetComponentsInChildren<Collider>()) c.enabled = false;
+            UpdatePreviewColor(true);
+        }
     }
 
     void UpdatePreviewColor(bool isValid)
     {
         if (previewShip == null) return;
-        var renderers = previewShip.GetComponentsInChildren<Renderer>();
         Color c = isValid ? new Color(0, 1, 0, 0.4f) : new Color(1, 0, 0, 0.4f);
-        foreach (var r in renderers)
-        {
-            r.material.SetColor("_BaseColor", c);
+        foreach (var r in previewShip.GetComponentsInChildren<Renderer>()) 
+        { 
+            if (r.material.HasProperty("_BaseColor")) r.material.SetColor("_BaseColor", c);
+            else r.material.color = c;
             r.material.SetFloat("_SurfaceType", 1.0f); 
         }
     }

@@ -1,0 +1,83 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+
+public class BattleManager : MonoBehaviour
+{
+    public GridManager gridManager;
+    public BattleTurnManager turnManager;
+
+    void Update()
+    {
+        if (turnManager == null || turnManager.currentGameState != GameState.Battle) return;
+        if (turnManager.currentBattleTurn != BattleTurn.Player) return;
+
+        var mouse = Mouse.current;
+        if (mouse == null) return;
+
+        if (mouse.leftButton.wasPressedThisFrame)
+        {
+            Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+            if (Physics.Raycast(ray, out RaycastHit hit))
+            {
+                if (gridManager.GetGridPosition(hit.point, out int ownerId, out int x, out int y))
+                {
+                    if (ownerId == 1) Shoot(1, x, y);
+                }
+            }
+        }
+    }
+
+    public void Shoot(int targetOwnerId, int x, int y)
+    {
+        if (gridManager.WasShot(targetOwnerId, x, y)) return;
+
+        gridManager.MarkShot(targetOwnerId, x, y);
+        ShipComponent ship = gridManager.GetShipAt(targetOwnerId, x, y);
+
+        if (ship != null)
+        {
+            Debug.Log("HIT at " + x + "," + y);
+            ship.TakeDamage();
+            ShowHitEffect(targetOwnerId, x, y, true);
+            ShipManager.Instance.CheckGameOver();
+            if (targetOwnerId == 0 && turnManager.currentGameState == GameState.Battle) StartCoroutine(EnemyTurnRoutine());
+        }
+        else
+        {
+            Debug.Log("MISS at " + x + "," + y);
+            ShowHitEffect(targetOwnerId, x, y, false);
+            turnManager.SwitchTurn();
+            if (turnManager.currentBattleTurn == BattleTurn.Enemy && turnManager.currentGameState == GameState.Battle) StartCoroutine(EnemyTurnRoutine());
+        }
+    }
+
+    void ShowHitEffect(int ownerId, int x, int y, bool isHit)
+    {
+        GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        marker.name = isHit ? "Marker_Hit" : "Marker_Miss";
+        Destroy(marker.GetComponent<SphereCollider>());
+        marker.transform.position = gridManager.GetWorldPosition(ownerId, x, y, 1, GridManager.Orientation.Horizontal);
+        marker.transform.localScale = Vector3.one * 3f;
+        Renderer r = marker.GetComponent<Renderer>();
+        if (r != null)
+        {
+            Material mat = new Material(Shader.Find("HDRP/Lit"));
+            mat.SetColor("_BaseColor", isHit ? Color.red : Color.white);
+            r.material = mat;
+        }
+    }
+
+    IEnumerator EnemyTurnRoutine()
+    {
+        yield return new WaitForSeconds(1.0f);
+        if (turnManager.currentBattleTurn == BattleTurn.Enemy && turnManager.currentGameState == GameState.Battle)
+        {
+            int rx, ry;
+            do { rx = Random.Range(0, gridManager.gridSize); ry = Random.Range(0, gridManager.gridSize); } while (gridManager.WasShot(0, rx, ry));
+            Shoot(0, rx, ry);
+        }
+    }
+}
