@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 770777431137883636}
   - component: {fileID: 9136547746546646787}
-  - component: {fileID: 3622240113797380669}
   m_Layer: 0
   m_Name: Battleship_2Tiles
   m_TagString: Untagged
@@ -46,25 +45,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 923b5fbd8cc0b9f47b5a9f7667e18071, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipComponent
-  shipName: Battleship_2Tiles
-  length: 2
-  orientation: 0
-  originX: -1
-  originY: -1
-  ownerId: 0
-  currentHealth: 0
---- !u!114 &3622240113797380669
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4685572141492784066}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: b4a6c042071c29649ae113db8957671d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShipEntity
   shipName: Battleship_2Tiles
   length: 2
   orientation: 0

@@ -70,14 +70,14 @@ public class BattleManager : MonoBehaviour
         Renderer r = marker.GetComponent<Renderer>();
         if (r != null)
         {
-            Material mat = new Material(Shader.Find("HDRP/Lit"));
+            Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             Color markerColor = isHit ? Color.red : Color.white;
             mat.SetColor("_BaseColor", markerColor);
             
             if (isHit)
             {
-                mat.EnableKeyword("_EMISSIVE_COLOR_WINDOWS");
-                mat.SetColor("_EmissiveColor", Color.red * 2f);
+                mat.EnableKeyword("_EMISSION");
+                mat.SetColor("_EmissionColor", Color.red * 2f);
             }
             
             r.material = mat;

@@ -1,0 +1,26 @@
+{
+    "asset": "62b5a292da6bfd147b70fb4d4f069c13",
+    "fileName": "019cdc10-32a4-7e95-8e23-52fbd149549c.jpg",
+    "prompt": "Ultra-vivid deep blue sky, saturated azure, filled with many distinct fluffy white cumulus clouds across the entire sky, high detail, realistic, bright sunny midday lighting.",
+    "negativePrompt": "",
+    "model": "b6e4038c-d863-467d-bb74-4ad8cfd22665",
+    "modelName": "Cinematic",
+    "customSeed": -1,
+    "w3CTraceId": "c7796247c64f97ad97937997c9811b20",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

@@ -1,0 +1,26 @@
+{
+    "asset": "38589fb11058c564ba4dfbc8b8914bfe",
+    "fileName": "019cdc0e-a8f8-7323-9b92-903dc93f48fc.jpg",
+    "prompt": "Stunning crystal clear deep blue sky with massive, detailed, fluffy white cumulus clouds, bright midday sun, high dynamic range, cinematic, professional photography.",
+    "negativePrompt": "",
+    "model": "b6e4038c-d863-467d-bb74-4ad8cfd22665",
+    "modelName": "Cinematic",
+    "customSeed": -1,
+    "w3CTraceId": "55576a00d571b284687d4bc6bd3c4af7",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

@@ -13,6 +13,7 @@ TagManager:
   - Water
   - UI
   - Terrain
+  - PlayerHead
   - 
   - 
   - 
@@ -35,8 +36,7 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
+  - XR Simulation
   - 
   m_SortingLayers:
   - name: Default

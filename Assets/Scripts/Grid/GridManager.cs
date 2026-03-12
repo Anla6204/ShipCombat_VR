@@ -107,7 +107,7 @@ public class GridManager : MonoBehaviour
                     Renderer r = tile.GetComponent<Renderer>();
                     if (r != null)
                     {
-                        Material mat = new Material(Shader.Find("HDRP/Lit"));
+                        Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
                         float colorVal = ((x + y) % 2 == 0) ? 0.2f : 0.15f;
                         Color baseColor = id == 0 ? new Color(colorVal, colorVal, colorVal + 0.1f) : new Color(colorVal + 0.1f, colorVal, colorVal);
                         mat.SetColor("_BaseColor", baseColor);

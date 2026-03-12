@@ -1,0 +1,26 @@
+{
+    "asset": "06963d219451e16409b9659ddfd2891f",
+    "fileName": "019cdc10-c2a6-7f28-979e-2c402d8adc24.jpg",
+    "prompt": "Deep azure blue sky, crystal clear atmosphere, scattered large fluffy white cumulus clouds, high contrast between blue and white, no visible sun in the texture, professional landscape photography.",
+    "negativePrompt": "",
+    "model": "b6290c67-53d6-43cc-9186-ef81564a137b",
+    "modelName": "Standard",
+    "customSeed": -1,
+    "w3CTraceId": "f0e42536c8941a93533738844d1a8b84",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

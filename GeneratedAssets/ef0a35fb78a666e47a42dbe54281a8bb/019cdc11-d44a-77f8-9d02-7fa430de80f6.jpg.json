@@ -1,0 +1,26 @@
+{
+    "asset": "ef0a35fb78a666e47a42dbe54281a8bb",
+    "fileName": "019cdc11-d44a-77f8-9d02-7fa430de80f6.jpg",
+    "prompt": "Crystal clear deep sapphire blue sky, densely filled with large fluffy white cumulus clouds across the entire sky, bright sunny day, high contrast, cinematic atmosphere, professional photography.",
+    "negativePrompt": "",
+    "model": "b6290c67-53d6-43cc-9186-ef81564a137b",
+    "modelName": "Standard",
+    "customSeed": -1,
+    "w3CTraceId": "6501f94e6b898bfb43baf5f77ecd9afe",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}

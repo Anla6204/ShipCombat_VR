@@ -1,0 +1,26 @@
+{
+    "asset": "d7e1561405ad8464aa1889fc337c1d06",
+    "fileName": "019cdc0e-8c45-78dd-b288-4d050f62725b.jpg",
+    "prompt": "Vivid deep blue sky with many large, fluffy white cumulus clouds, bright sunny day, high contrast, crystal clear atmosphere.",
+    "negativePrompt": "",
+    "model": "b6290c67-53d6-43cc-9186-ef81564a137b",
+    "modelName": "Standard",
+    "customSeed": -1,
+    "w3CTraceId": "d7e30798e899dc5ffefd1d4b87a790bd",
+    "refinementMode": "Generation",
+    "pixelateTargetSize": 0,
+    "pixelateKeepImageSize": false,
+    "pixelatePixelBlockSize": 0,
+    "pixelateMode": 0,
+    "pixelateOutlineThickness": 0,
+    "doodles": {
+        "m_Items": []
+    },
+    "upscaleFactor": 0,
+    "dimensions": {
+        "width": 1024,
+        "height": 1024
+    },
+    "spriteSheet": false,
+    "duration": 0.0
+}
