@@ -15,17 +15,26 @@ public class BattleManager : MonoBehaviour
         if (turnManager.currentBattleTurn != BattleTurn.Player) return;
 
         var mouse = Mouse.current;
-        if (mouse == null) return;
-
-        if (mouse.leftButton.wasPressedThisFrame)
+        if (mouse != null)
         {
-            Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
-            if (Physics.Raycast(ray, out RaycastHit hit))
+            if (mouse.leftButton.wasPressedThisFrame)
             {
-                if (gridManager.GetGridPosition(hit.point, out int ownerId, out int x, out int y))
-                {
-                    if (ownerId == 1) Shoot(1, x, y);
-                }
+                Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+                ProcessShootInput(ray);
+            }
+        }
+    }
+
+    public void ProcessShootInput(Ray ray)
+    {
+        if (turnManager == null || turnManager.currentGameState != GameState.Battle) return;
+        if (turnManager.currentBattleTurn != BattleTurn.Player) return;
+
+        if (Physics.Raycast(ray, out RaycastHit hit))
+        {
+            if (gridManager.GetGridPosition(hit.point, out int ownerId, out int x, out int y))
+            {
+                if (ownerId == 1) Shoot(1, x, y);
             }
         }
     }
@@ -59,10 +68,8 @@ public class BattleManager : MonoBehaviour
         GameObject marker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
         marker.name = isHit ? "Marker_Hit" : "Marker_Miss";
         
-        // Remove collider so it doesn't interfere with raycasts
         Destroy(marker.GetComponent<SphereCollider>());
 
-        // Position at grid cell center, slightly above the grid
         Vector3 basePos = gridManager.GetWorldPosition(ownerId, x, y, 1, GridManager.Orientation.Horizontal);
         marker.transform.position = basePos + Vector3.up * 1.5f; 
         marker.transform.localScale = Vector3.one * 3f; 

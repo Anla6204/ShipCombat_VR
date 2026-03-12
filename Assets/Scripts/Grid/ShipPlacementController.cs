@@ -41,62 +41,33 @@ public class ShipPlacementController : MonoBehaviour
         }
     }
 
-    void Update()
+    public void SelectShipType(int index)
     {
-        if (gridManager == null || BattleTurnManager.Instance == null || BattleTurnManager.Instance.currentGameState != GameState.Placement) 
+        if (index >= 0 && index < inventory.Length && inventory[index] > 0)
         {
-            if (previewShip != null) Destroy(previewShip);
-            return;
+            currentShipIndex = index;
+            UpdatePreview();
+            Debug.Log("Chuyển sang tàu loại " + (index + 2) + " ô. Còn lại: " + inventory[index]);
         }
+    }
 
-        if (totalPlaced >= 5) 
-        {
-            if (previewShip != null) Destroy(previewShip);
-            return;
-        }
+    public void RotateOrientation()
+    {
+        currentOrientation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
+            GridManager.Orientation.Vertical : GridManager.Orientation.Horizontal; 
+        UpdatePreview(); 
+    }
 
-        var keyboard = Keyboard.current;
-        var mouse = Mouse.current;
-        if (keyboard == null || mouse == null) return;
+    public void ProcessPlacement(Ray ray, bool doRotate, bool doPlace)
+    {
+        if (doRotate) RotateOrientation();
 
-        // Chọn tàu (1-4). Chỉ cho phép đổi nếu tàu đó CÒN trong kho.
-        int targetIndex = -1;
-        if (keyboard.digit1Key.wasPressedThisFrame) targetIndex = 0;
-        else if (keyboard.digit2Key.wasPressedThisFrame) targetIndex = 1;
-        else if (keyboard.digit3Key.wasPressedThisFrame) targetIndex = 2;
-        else if (keyboard.digit4Key.wasPressedThisFrame) targetIndex = 3;
-
-        if (targetIndex != -1 && targetIndex < inventory.Length)
-        {
-            if (inventory[targetIndex] > 0)
-            {
-                currentShipIndex = targetIndex;
-                UpdatePreview();
-                Debug.Log("Chuyển sang tàu loại " + (targetIndex + 2) + " ô. Còn lại: " + inventory[targetIndex]);
-            }
-            else
-            {
-                Debug.LogWarning("Tàu loại " + (targetIndex + 2) + " ô đã hết hàng!");
-            }
-        }
-
-        // Xoay tàu
-        if (keyboard.rKey.wasPressedThisFrame) 
-        { 
-            currentOrientation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
-                GridManager.Orientation.Vertical : GridManager.Orientation.Horizontal; 
-            UpdatePreview(); 
-        }
-
-        // Đặt tàu
-        Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
         if (Physics.Raycast(ray, out RaycastHit hit))
         {
             if (gridManager.GetGridPosition(hit.point, out int ownerId, out int x, out int y))
             {
                 if (ownerId == 0) // Lưới người chơi
                 {
-                    // KIỂM TRA LẠI KHO HÀNG TRƯỚC KHI XỬ LÝ
                     if (inventory[currentShipIndex] <= 0)
                     {
                         AutoSelectAvailableShip();
@@ -117,16 +88,13 @@ public class ShipPlacementController : MonoBehaviour
 
                     UpdatePreviewColor(canPlace);
 
-                    // THỰC HIỆN ĐẶT TÀU
-                    if (mouse.leftButton.wasPressedThisFrame && canPlace)
+                    if (doPlace && canPlace)
                     {
                         if (TryFinalPlace(currentPrefab, x, y, currentOrientation))
                         {
                             inventory[currentShipIndex]--;
                             totalPlaced++;
                             
-                            Debug.Log("Đã đặt tàu. Kho hiện tại: [" + inventory[0] + "," + inventory[1] + "," + inventory[2] + "," + inventory[3] + "]");
-
                             if (totalPlaced >= 5)
                             {
                                 StartCoroutine(ProceedToBattlePhase());
@@ -140,6 +108,45 @@ public class ShipPlacementController : MonoBehaviour
                     }
                 }
             }
+        }
+    }
+
+    void Update()
+    {
+        if (gridManager == null || BattleTurnManager.Instance == null || BattleTurnManager.Instance.currentGameState != GameState.Placement) 
+        {
+            if (previewShip != null) Destroy(previewShip);
+            return;
+        }
+
+        if (totalPlaced >= 5) 
+        {
+            if (previewShip != null) Destroy(previewShip);
+            return;
+        }
+
+        var keyboard = Keyboard.current;
+        var mouse = Mouse.current;
+
+        // Keyboard selection
+        if (keyboard != null)
+        {
+            int targetIndex = -1;
+            if (keyboard.digit1Key.wasPressedThisFrame) targetIndex = 0;
+            else if (keyboard.digit2Key.wasPressedThisFrame) targetIndex = 1;
+            else if (keyboard.digit3Key.wasPressedThisFrame) targetIndex = 2;
+            else if (keyboard.digit4Key.wasPressedThisFrame) targetIndex = 3;
+
+            if (targetIndex != -1 && targetIndex < inventory.Length) SelectShipType(targetIndex);
+        }
+
+        bool isRotating = (keyboard != null && keyboard.rKey.wasPressedThisFrame);
+        bool isPlacing = (mouse != null && mouse.leftButton.wasPressedThisFrame);
+        
+        if (mouse != null)
+        {
+            Ray ray = Camera.main.ScreenPointToRay(mouse.position.ReadValue());
+            ProcessPlacement(ray, isRotating, isPlacing);
         }
     }
 
@@ -213,7 +220,6 @@ public class ShipPlacementController : MonoBehaviour
         float baseScale = (tileLength * gridManager.cellSize / modelLength);
         shipObj.transform.localScale = Vector3.one * baseScale;
 
-        // Đặc biệt: Nếu là tàu 5 ô, bóp chiều rộng (X) lại một chút để không bị lấn sang ô bên cạnh
         if (tileLength == 5)
         {
             Vector3 currentScale = shipObj.transform.localScale;
@@ -225,8 +231,6 @@ public class ShipPlacementController : MonoBehaviour
     void UpdatePreview()
     {
         if (previewShip != null) Destroy(previewShip);
-        
-        // Nếu loại đang chọn hết hàng, tự tìm loại khác
         if (inventory[currentShipIndex] <= 0) AutoSelectAvailableShip();
 
         if (totalPlaced < 5 && inventory[currentShipIndex] > 0)
