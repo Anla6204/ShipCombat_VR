@@ -11,6 +11,10 @@ public class UnityMainThreadDispatcher : MonoBehaviour
     {
         lock (_executionQueue)
         {
+            if (_executionQueue.Count > 0)
+            {
+                Debug.Log($"[Dispatcher] Processing {_executionQueue.Count} actions...");
+            }
             while (_executionQueue.Count > 0)
             {
                 _executionQueue.Dequeue().Invoke();

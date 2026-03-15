@@ -113,30 +113,43 @@ namespace UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets
 
         void UpdatePotentialDestinationIndicator()
         {
+            if (m_AnchorVolume == null || m_AnchorVolume.destinationEvaluationFilter == null)
+            {
+                if (m_PotentialDestinationIndicator != null) m_PotentialDestinationIndicator.SetActive(false);
+                return;
+            }
+
             m_LastPotentialIndicatorUpdateTime = Time.time;
-            if (!m_AnchorVolume.destinationEvaluationSettings.Value.pollForDestinationChange)
+            try
             {
-                m_PotentialDestinationIndicator.SetActive(false);
-                return;
-            }
+                if (!m_AnchorVolume.destinationEvaluationSettings.Value.pollForDestinationChange)
+                {
+                    m_PotentialDestinationIndicator.SetActive(false);
+                    return;
+                }
 
-            var potentialDestinationIndex = m_AnchorVolume.destinationEvaluationFilter.GetDestinationAnchorIndex(m_AnchorVolume);
-            var anchors = m_AnchorVolume.anchorTransforms;
-            if (potentialDestinationIndex < 0 || potentialDestinationIndex >= anchors.Count)
+                var potentialDestinationIndex = m_AnchorVolume.destinationEvaluationFilter.GetDestinationAnchorIndex(m_AnchorVolume);
+                var anchors = m_AnchorVolume.anchorTransforms;
+                if (anchors == null || potentialDestinationIndex < 0 || potentialDestinationIndex >= anchors.Count)
+                {
+                    m_PotentialDestinationIndicator.SetActive(false);
+                    return;
+                }
+
+                var potentialDestination = anchors[potentialDestinationIndex];
+                if (potentialDestination == null)
+                {
+                    m_PotentialDestinationIndicator.SetActive(false);
+                    return;
+                }
+
+                m_PotentialDestinationIndicator.SetActive(true);
+                PointAtTarget(m_PotentialDestinationIndicator.transform, potentialDestination.position);
+            }
+            catch (System.Exception)
             {
-                m_PotentialDestinationIndicator.SetActive(false);
-                return;
+                if (m_PotentialDestinationIndicator != null) m_PotentialDestinationIndicator.SetActive(false);
             }
-
-            var potentialDestination = anchors[potentialDestinationIndex];
-            if (potentialDestination == null)
-            {
-                m_PotentialDestinationIndicator.SetActive(false);
-                return;
-            }
-
-            m_PotentialDestinationIndicator.SetActive(true);
-            PointAtTarget(m_PotentialDestinationIndicator.transform, potentialDestination.position);
         }
 
         void OnDestinationAnchorChanged(TeleportationMultiAnchorVolume anchorVolume)

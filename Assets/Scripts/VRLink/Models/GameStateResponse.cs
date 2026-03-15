@@ -1,43 +1,85 @@
 using System;
 using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace ShipCombatVR.VRLink.Core
 {
     [Serializable]
     public class GameStateResponse
     {
-        public int matchId;
-        public int currentPlayerId;
-        public List<PlayerState> players;
-        public bool isGameOver;
-        public int winnerId;
+        [JsonPropertyName("matchId")]
+        public int matchId { get; set; }
+
+        [JsonPropertyName("status")]
+        public string status { get; set; }
+
+        [JsonPropertyName("turnPlayerId")]
+        public int turnPlayerId { get; set; }
+
+        [JsonPropertyName("turnCount")]
+        public int turnCount { get; set; }
+
+        [JsonPropertyName("yourPlayerId")]
+        public int yourPlayerId { get; set; }
+
+        [JsonPropertyName("myBoard")]
+        public BoardData myBoard { get; set; }
+
+        [JsonPropertyName("opponentBoard")]
+        public BoardData opponentBoard { get; set; }
+
+        [JsonPropertyName("winnerId")]
+        public int? winnerId { get; set; }
+
+        [JsonPropertyName("isOpponentUsingVr")]
+        public bool isOpponentUsingVr { get; set; }
     }
 
     [Serializable]
-    public class PlayerState
+    public class BoardData
     {
-        public int playerId;
-        public string username;
-        public List<ShipData> ships;
-        public List<ShotData> shots;
+        [JsonPropertyName("ships")]
+        public List<ShipData> ships { get; set; }
+
+        [JsonPropertyName("shots")]
+        public List<ShotData> shots { get; set; }
     }
 
     [Serializable]
     public class ShipData
     {
-        public string type;
-        public int size;
-        public int x;
-        public int y;
-        public bool isHorizontal;
-        public int health;
+        [JsonPropertyName("type")]
+        public string type { get; set; }
+
+        [JsonPropertyName("size")]
+        public int size { get; set; }
+
+        [JsonPropertyName("x")]
+        public int x { get; set; }
+
+        [JsonPropertyName("y")]
+        public int y { get; set; }
+
+        [JsonPropertyName("isHorizontal")]
+        public bool isHorizontal { get; set; }
+
+        [JsonPropertyName("health")]
+        public int health { get; set; }
+
+        [JsonPropertyName("isSunk")]
+        public bool isSunk { get; set; }
     }
 
     [Serializable]
     public class ShotData
     {
-        public int x;
-        public int y;
-        public bool isHit;
+        [JsonPropertyName("x")]
+        public int x { get; set; }
+
+        [JsonPropertyName("y")]
+        public int y { get; set; }
+
+        [JsonPropertyName("isHit")]
+        public bool isHit { get; set; }
     }
 }

@@ -165,6 +165,7 @@ namespace ShipCombatVR.VRLink.Core
         {
             Debug.Log("[VRLink] Manual Logout...");
             PlayerPrefs.DeleteKey("AuthToken");
+            PlayerPrefs.DeleteKey("PlayerId");
             PlayerPrefs.Save();
             
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
@@ -287,7 +288,7 @@ namespace ShipCombatVR.VRLink.Core
                     
                     UnityMainThreadDispatcher.Instance().Enqueue(() => {
                         UpdateStatus($"Welcome, {user}!", false);
-                        HandleLoginSuccess(tkn?.ToString());
+                        HandleLoginSuccess(tkn?.ToString(), pId);
                         // Send confirmation with original ID type
                         ConfirmLink(pId);
                     });
@@ -368,10 +369,20 @@ namespace ShipCombatVR.VRLink.Core
             }
         }
 
-        private void HandleLoginSuccess(string token)
+        private void HandleLoginSuccess(string token, object pId)
         {
             if (string.IsNullOrEmpty(token)) return;
             PlayerPrefs.SetString("AuthToken", token);
+            
+            if (pId != null)
+            {
+                if (int.TryParse(pId.ToString(), out int playerId))
+                {
+                    PlayerPrefs.SetInt("PlayerId", playerId);
+                    Debug.Log($"[VRLink] Saved PlayerId to PlayerPrefs: {playerId}");
+                }
+            }
+
             PlayerPrefs.Save();
             SetPanelsActive(panelsVRLink, false);
             SetPanelsActive(panelsSuccess, true);
@@ -380,8 +391,15 @@ namespace ShipCombatVR.VRLink.Core
             Invoke("LoadLobbyScene", 1.5f);
         }
 
-        private void LoadLobbyScene()
+        private async void LoadLobbyScene()
         {
+            if (_hubConnection != null)
+            {
+                Debug.Log("[VRLink] Stopping VrHub connection before scene transition...");
+                await _hubConnection.StopAsync();
+                await _hubConnection.DisposeAsync();
+                _hubConnection = null;
+            }
             SceneManager.LoadScene("Lobby");
         }
 

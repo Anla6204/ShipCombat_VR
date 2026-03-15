@@ -15,23 +15,22 @@ namespace ShipCombatVR.VRLink.Core
         {
             if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
+            if (transform.parent != null) transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         private void Start()
         {
-            // Initial check if we are already in Lobby
-            if (SceneManager.GetActiveScene().name == "Lobby")
-            {
-                OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
-            }
+            // Initial check if we are already in Lobby, but skip if OnSceneLoaded already handled it.
+            // OnSceneLoaded will trigger when the script is first loaded in Lobby.
         }
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (scene.name == "Lobby") 
             { 
+                Debug.Log("[MatchHubHUD] Entering Lobby scene. Initiating MatchHub connection...");
                 CreateHUD(); 
                 if (MatchHubManager.Instance != null)
                 {

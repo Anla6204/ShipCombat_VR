@@ -11515,6 +11515,59 @@ Material:
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
+--- !u!1 &421152161
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 421152163}
+  - component: {fileID: 421152162}
+  m_Layer: 0
+  m_Name: MultiPlayerSyncManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &421152162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421152161}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62a61cdec512dba41bbc1fbc1ef8e692, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShipCombatVR.VRLink.Core.MultiPlayerSyncManager
+  gridManager: {fileID: 1335161790}
+  shipPrefabs:
+  - {fileID: 4685572141492784066, guid: 9d1bb32ff22427e41a3005a1a4a21ced, type: 3}
+  - {fileID: 2938726348857054579, guid: 8e223394081c13f4cb4f6478dba2bdca, type: 3}
+  - {fileID: 7934473748442449568, guid: 6fbaf2b6cdc5832419e742b69c453b8d, type: 3}
+  - {fileID: 6549430231471288180, guid: 8c2a2fa0b9f53424b87ca19ab1428901, type: 3}
+  - {fileID: 3908272473421685071, guid: ff23b6a2372213e46818a92dea668fba, type: 3}
+  - {fileID: 5296614575360990383, guid: 891ef040a0e06cc4d89bdf6836189fff, type: 3}
+  autoSyncOnStart: 1
+--- !u!4 &421152163
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 421152161}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &430700633
 GameObject:
   m_ObjectHideFlags: 0
@@ -52009,6 +52062,15 @@ MonoBehaviour:
   btnBackToMain: {fileID: 1228744077}
   btnBackToMode: {fileID: 2099643566}
   btnLogout: {fileID: 1162075746}
+  panelsMain: []
+  panelsModeSelect: []
+  panelsVRLink: []
+  panelsSuccess: []
+  loadingSpinners: []
+  statusTexts: []
+  codeDisplays: []
+  generateCodeButtons: []
+  retryButtons: []
 --- !u!4 &1847262631
 Transform:
   m_ObjectHideFlags: 0
@@ -61036,3 +61098,4 @@ SceneRoots:
   - {fileID: 1802738691}
   - {fileID: 1847262631}
   - {fileID: 1177921251}
+  - {fileID: 421152163}
