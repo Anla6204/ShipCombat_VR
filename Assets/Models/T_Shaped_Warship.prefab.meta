@@ -1,7 +1,8 @@
 fileFormatVersion: 2
-guid: 1c2172096138c5749a5cb2f409b24e94
-folderAsset: yes
-DefaultImporter:
+guid: f124ec45a2c4c5f45b2812978e9386a2
+labels:
+- UnityAI
+PrefabImporter:
   externalObjects: {}
   userData: 
   assetBundleName: 

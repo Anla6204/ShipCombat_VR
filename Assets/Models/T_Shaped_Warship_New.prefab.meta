@@ -1,8 +1,9 @@
 fileFormatVersion: 2
-guid: 8f011c7d6f52b384da80909e119de615
-NativeFormatImporter:
+guid: d11cd1554a6305b4a94f3a77b4ea6507
+labels:
+- UnityAI
+PrefabImporter:
   externalObjects: {}
-  mainObjectFileID: 112000000
   userData: 
   assetBundleName: 
   assetBundleVariant: 
