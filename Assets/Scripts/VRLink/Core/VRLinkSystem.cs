@@ -8,16 +8,34 @@ using TMPro;
 using UnityEngine.UI;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.AspNetCore.Http.Connections;
+using UnityEngine.SceneManagement;
 
 namespace ShipCombatVR.VRLink.Core
 {
     [Serializable]
     public class CodeResponse { public string code; }
 
+    public class VRButtonFix : MonoBehaviour, UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerClickHandler
+    {
+        public UnityEngine.Events.UnityEvent OnClickEvent = new UnityEngine.Events.UnityEvent();
+        
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            Debug.Log($"[VRButtonFix] PointerDown on {gameObject.name}");
+            OnClickEvent.Invoke(); // Trigger immediately on Down
+        }
+
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData eventData)
+        {
+            // Already handled in Down, but could add Up logic here if needed
+        }
+    }
+
     public class VRLinkSystem : MonoBehaviour
     {
         [Header("Config")]
         public string baseUrl = "https://shipcombat-vr.onrender.com";
+        // ... (rest of the class)
 
         [Header("UI Panels")]
         public GameObject panelMain;
@@ -52,29 +70,95 @@ namespace ShipCombatVR.VRLink.Core
         public Button btnBackToMode;
         public Button btnLogout;
 
+        [Header("UI Lists (Auto-populated if empty)")]
+        public List<GameObject> panelsMain = new List<GameObject>();
+        public List<GameObject> panelsModeSelect = new List<GameObject>();
+        public List<GameObject> panelsVRLink = new List<GameObject>();
+        public List<GameObject> panelsSuccess = new List<GameObject>();
+        public List<GameObject> loadingSpinners = new List<GameObject>();
+        public List<TextMeshProUGUI> statusTexts = new List<TextMeshProUGUI>();
+        public List<TextMeshProUGUI> codeDisplays = new List<TextMeshProUGUI>();
+        public List<Button> generateCodeButtons = new List<Button>();
+        public List<Button> retryButtons = new List<Button>();
+
         private void Start()
         {
             Debug.Log("[VRLink] System Starting...");
-            
-            // Setup Button Listeners
-            btnPlay.onClick.AddListener(OnPlayClicked);
-            btnExit.onClick.AddListener(OnExitClicked);
-            btnSingle.onClick.AddListener(OnSingleClicked);
-            btnMulti.onClick.AddListener(OnMultiClicked);
-            btnBackToMain.onClick.AddListener(OnBackToMainClicked);
-            btnBackToMode.onClick.AddListener(OnBackToModeClicked);
-            btnGenerateCode.onClick.AddListener(OnRequestCodeClicked);
-            btnRetry.onClick.AddListener(ConnectToHub);
-            
-            if (btnLogout != null)
-            {
-                btnLogout.onClick.AddListener(OnLogoutClicked);
-                // Show logout button only if a token is saved
-                string existingToken = PlayerPrefs.GetString("AuthToken", "");
-                btnLogout.gameObject.SetActive(!string.IsNullOrEmpty(existingToken));
-            }
-
+            FindAndWireAllUI();
             InitializeUI();
+        }
+
+        private void FindAndWireAllUI()
+        {
+            Debug.Log("[VRLink] Starting UI Discovery...");
+            panelsMain.Clear();
+            panelsModeSelect.Clear();
+            panelsVRLink.Clear();
+            panelsSuccess.Clear();
+            loadingSpinners.Clear();
+            statusTexts.Clear();
+            codeDisplays.Clear();
+            generateCodeButtons.Clear();
+            retryButtons.Clear();
+
+            Transform[] allTransforms = UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            
+            foreach (var t in allTransforms)
+            {
+                GameObject go = t.gameObject;
+                string n = go.name;
+
+                Button btn = go.GetComponent<Button>();
+                if (btn != null)
+                {
+                    btn.onClick.RemoveAllListeners();
+                    UnityEngine.UI.Image img = go.GetComponent<UnityEngine.UI.Image>();
+                    if (img != null) img.raycastTarget = true;
+
+                    VRButtonFix fix = go.GetComponent<VRButtonFix>();
+                    if (fix == null) fix = go.AddComponent<VRButtonFix>();
+                    fix.OnClickEvent.RemoveAllListeners();
+
+                    UnityEngine.Events.UnityAction action = null;
+                    if (n == "Button_Play") action = OnPlayClicked;
+                    else if (n == "Button_Exit") action = OnExitClicked;
+                    else if (n == "Button_Single") action = OnSingleClicked;
+                    else if (n == "Button_Multi") action = OnMultiClicked;
+                    else if (n == "Button_Back" || n == "Button_BackToMain") action = OnBackToMainClicked;
+                    else if (n == "Button_BackToMode") action = OnBackToModeClicked;
+                    else if (n == "Button_GenerateCode") action = OnRequestCodeClicked;
+                    else if (n == "Button_RetryConnection") action = ConnectToHub;
+                    else if (n == "Button_Logout") action = OnLogoutClicked;
+
+                    if (action != null)
+                    {
+                        btn.onClick.AddListener(() => { Debug.Log($"[VRLink] Button {n} Clicked (Standard)"); action(); });
+                        fix.OnClickEvent.AddListener(() => { Debug.Log($"[VRLink] Button {n} Clicked (VR Fix)"); action(); });
+                    }
+                }
+
+                if (n == "Panel_Main") panelsMain.Add(go);
+                else if (n == "Panel_Mode") panelsModeSelect.Add(go);
+                else if (n == "Panel_VRLink") panelsVRLink.Add(go);
+                else if (n == "Panel_Success") panelsSuccess.Add(go);
+                else if (n == "LoadingSpinner") loadingSpinners.Add(go);
+                
+                if (n == "StatusText") statusTexts.Add(go.GetComponent<TextMeshProUGUI>());
+                if (n == "Text_CodeDisplay") codeDisplays.Add(go.GetComponent<TextMeshProUGUI>());
+                if (n == "Button_GenerateCode") generateCodeButtons.Add(go.GetComponent<Button>());
+                if (n == "Button_RetryConnection") retryButtons.Add(go.GetComponent<Button>());
+
+                // Assign primary references for single access points
+                if (n == "StatusText" && textStatus == null) textStatus = go.GetComponent<TextMeshProUGUI>();
+                if (n == "Text_CodeDisplay" && textCodeDisplay == null) textCodeDisplay = go.GetComponent<TextMeshProUGUI>();
+                if (n == "Button_GenerateCode" && btnGenerateCode == null) btnGenerateCode = btn;
+                if (n == "Button_RetryConnection" && btnRetry == null) btnRetry = btn;
+                if (n == "Button_Play" && btnPlay == null) btnPlay = btn;
+                if (n == "Button_Single" && btnSingle == null) btnSingle = btn;
+                if (n == "Button_Multi" && btnMulti == null) btnMulti = btn;
+            }
+            
+            Debug.Log($"[VRLink] Discovery Complete. Main Panels: {panelsMain.Count}, Mode Panels: {panelsModeSelect.Count}, Status Texts: {statusTexts.Count}");
         }
 
         private void OnLogoutClicked()
@@ -83,74 +167,101 @@ namespace ShipCombatVR.VRLink.Core
             PlayerPrefs.DeleteKey("AuthToken");
             PlayerPrefs.Save();
             
-            // Restart scene to refresh state
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         }
 
         private void OnBackToMainClicked()
         {
-            panelModeSelect.SetActive(false);
-            panelMain.SetActive(true);
+            SetPanelsActive(panelsModeSelect, false);
+            SetPanelsActive(panelsMain, true);
         }
 
         private void OnBackToModeClicked()
         {
-            panelVRLink.SetActive(false);
-            panelModeSelect.SetActive(true);
-            // Optionally stop connection if going back
+            SetPanelsActive(panelsVRLink, false);
+            SetPanelsActive(panelsModeSelect, true);
             if (_hubConnection != null) _ = _hubConnection.DisposeAsync();
         }
 
         private void InitializeUI()
         {
-            // Show only Main Panel at start
-            panelMain.SetActive(true);
-            panelModeSelect.SetActive(false);
-            panelVRLink.SetActive(false);
-            panelSuccess.SetActive(false);
+            SetPanelsActive(panelsMain, true);
+            SetPanelsActive(panelsModeSelect, false);
+            SetPanelsActive(panelsVRLink, false);
+            SetPanelsActive(panelsSuccess, false);
             
-            if (loadingSpinner != null) loadingSpinner.SetActive(false);
-            btnGenerateCode.interactable = false;
-            btnRetry.gameObject.SetActive(false);
-            textCodeDisplay.text = "------";
+            SetPanelsActive(loadingSpinners, false);
+            SetButtonsInteractable(generateCodeButtons, false);
+            SetObjectsActive(retryButtons, false);
+            SetTexts(codeDisplays, "------");
             UpdateStatus("Ready", false);
+        }
+
+        private void SetPanelsActive(List<GameObject> list, bool active)
+        {
+            foreach (var go in list) 
+            {
+                if (go != null) 
+                {
+                    go.SetActive(active);
+                    if (active) Canvas.ForceUpdateCanvases();
+                }
+            }
+        }
+
+        private void SetButtonsInteractable(List<Button> list, bool interactable)
+        {
+            foreach (var b in list) if (b != null) b.interactable = interactable;
+        }
+
+        private void SetObjectsActive(List<Button> list, bool active)
+        {
+            foreach (var b in list) if (b != null) b.gameObject.SetActive(active);
+        }
+
+        private void SetTexts(List<TextMeshProUGUI> list, string text)
+        {
+            foreach (var t in list) if (t != null) t.text = text;
         }
 
         private void OnPlayClicked()
         {
-            panelMain.SetActive(false);
-            panelModeSelect.SetActive(true);
+            Debug.Log("[VRLink] Logic Executing: OnPlayClicked");
+            SetPanelsActive(panelsMain, false);
+            SetPanelsActive(panelsModeSelect, true);
         }
 
         private void OnExitClicked()
         {
             Debug.Log("[VRLink] Exiting Application...");
+            #if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+            #else
             Application.Quit();
+            #endif
         }
 
         private void OnSingleClicked()
         {
-            Debug.Log("[VRLink] Starting Single Player...");
-            EnableGameplay();
+            Debug.Log("<color=yellow>[VRLink] LOGIC: OnSingleClicked called!</color>");
+            SceneManager.LoadScene("Single Map");
         }
 
         private void OnMultiClicked()
         {
-            Debug.Log("[VRLink] Starting Multiplayer Link...");
-            panelModeSelect.SetActive(false);
-            panelVRLink.SetActive(true);
+            Debug.Log("<color=yellow>[VRLink] LOGIC: OnMultiClicked called!</color>");
             
             string token = PlayerPrefs.GetString("AuthToken", "");
             if (string.IsNullOrEmpty(token))
             {
+                SetPanelsActive(panelsModeSelect, false);
+                SetPanelsActive(panelsVRLink, true);
                 ConnectToHub();
             }
             else
             {
-                Debug.Log("[VRLink] Existing token found. Validating...");
-                // For now, we'll just allow entry, but in production, 
-                // you might want to validate the token with the server first.
-                EnableGameplay();
+                Debug.Log("[VRLink] Existing token found. Loading Lobby...");
+                SceneManager.LoadScene("Lobby");
             }
         }
 
@@ -189,7 +300,7 @@ namespace ShipCombatVR.VRLink.Core
                 
                 UnityMainThreadDispatcher.Instance().Enqueue(() => {
                     UpdateStatus("Connected (Stable)!", false);
-                    btnGenerateCode.interactable = true;
+                    SetButtonsInteractable(generateCodeButtons, true);
                     _isConnecting = false;
                     OnRequestCodeClicked();
                 });
@@ -234,7 +345,7 @@ namespace ShipCombatVR.VRLink.Core
         private IEnumerator GenerateCodeRoutine()
         {
             UpdateStatus("Getting Code...", true);
-            btnGenerateCode.interactable = false;
+            SetButtonsInteractable(generateCodeButtons, false);
 
             string url = $"{baseUrl}/api/vr/generate-code?connectionId={_connectionId}";
             using (UnityWebRequest webRequest = UnityWebRequest.Get(url))
@@ -245,14 +356,14 @@ namespace ShipCombatVR.VRLink.Core
                 if (webRequest.result == UnityWebRequest.Result.Success)
                 {
                     var response = JsonUtility.FromJson<CodeResponse>(webRequest.downloadHandler.text);
-                    textCodeDisplay.text = response.code;
+                    SetTexts(codeDisplays, response.code);
                     UpdateStatus("Enter code on Web", false);
-                    btnGenerateCode.interactable = true;
+                    SetButtonsInteractable(generateCodeButtons, true);
                 }
                 else
                 {
                     HandleError("API Error.");
-                    btnGenerateCode.interactable = true;
+                    SetButtonsInteractable(generateCodeButtons, true);
                 }
             }
         }
@@ -262,19 +373,26 @@ namespace ShipCombatVR.VRLink.Core
             if (string.IsNullOrEmpty(token)) return;
             PlayerPrefs.SetString("AuthToken", token);
             PlayerPrefs.Save();
-            panelVRLink.SetActive(false);
-            panelSuccess.SetActive(true);
-            EnableGameplay();
+            SetPanelsActive(panelsVRLink, false);
+            SetPanelsActive(panelsSuccess, true);
+            
+            // Wait a moment so user can see success message, then load Lobby
+            Invoke("LoadLobbyScene", 1.5f);
+        }
+
+        private void LoadLobbyScene()
+        {
+            SceneManager.LoadScene("Lobby");
         }
 
         private void EnableGameplay()
         {
             if (gameplayRoot != null) gameplayRoot.SetActive(true);
             
-            panelMain.SetActive(false);
-            panelModeSelect.SetActive(false);
-            panelVRLink.SetActive(false);
-            panelSuccess.SetActive(false);
+            SetPanelsActive(panelsMain, false);
+            SetPanelsActive(panelsModeSelect, false);
+            SetPanelsActive(panelsVRLink, false);
+            SetPanelsActive(panelsSuccess, false);
 
             Canvas canvas = GetComponentInChildren<Canvas>();
             if (canvas != null) canvas.enabled = false;
@@ -286,17 +404,15 @@ namespace ShipCombatVR.VRLink.Core
         {
             _isConnecting = false;
             UpdateStatus(msg, false);
-            btnRetry.gameObject.SetActive(true);
+            SetObjectsActive(retryButtons, true);
         }
 
         private void UpdateStatus(string msg, bool loading)
         {
-            if (textStatus != null)
-            {
-                string state = (_hubConnection != null) ? $"[{_hubConnection.State}] " : "";
-                textStatus.text = state + msg + $"\n<size=10>ID: {_connectionId}</size>";
-            }
-            if (loadingSpinner != null) loadingSpinner.SetActive(loading);
+            string state = (_hubConnection != null) ? $"[{_hubConnection.State}] " : "";
+            string fullMsg = state + msg + $"\n<size=10>ID: {_connectionId}</size>";
+            SetTexts(statusTexts, fullMsg);
+            SetPanelsActive(loadingSpinners, loading);
         }
 
         private void Update() 

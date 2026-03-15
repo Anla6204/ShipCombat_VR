@@ -1,9 +1,4 @@
-/*
-2026-03-15 AI-Tag
-This was created with the help of Assistant, a Unity Artificial Intelligence product.
-*/
 using System;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,17 +10,17 @@ namespace ShipCombatVR.VRLink.Core
         {
             Debug.Log("Login Successful! Token received.");
             
-            // 1. Lưu Token vào PlayerPrefs hoặc Secure Store
+            // 1. Lưu Token vào PlayerPrefs
             PlayerPrefs.SetString("AuthToken", token);
             PlayerPrefs.Save();
 
-            // 2. Chuyển scene (Ví dụ chuyển sang Lobby sau 2 giây)
-            Invoke(nameof(TransitionToLobby), 2f);
+            // 2. Chuyển sang scene chờ kết nối trận đấu (Lobby)
+            Invoke(nameof(TransitionToLobby), 1.0f);
         }
 
         private void TransitionToLobby()
         {
-            SceneManager.LoadScene("Map 1"); // Tên scene gameplay của bạn
+            SceneManager.LoadScene("Lobby");
         }
     }
 }
