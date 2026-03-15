@@ -81,8 +81,10 @@ public class ShipPlacementController : MonoBehaviour
                     
                     if (previewShip == null) UpdatePreview();
                     
-                    previewShip.transform.rotation = (currentOrientation == GridManager.Orientation.Horizontal) ? 
+                    Quaternion localRot = (currentOrientation == GridManager.Orientation.Horizontal) ? 
                         Quaternion.Euler(0, 90, 0) : Quaternion.identity;
+                    previewShip.transform.rotation = gridManager.transform.rotation * localRot;
+                    
                     AdjustShipScale(previewShip, length);
                     previewShip.transform.position = gridManager.GetWorldPosition(0, x, y, length, currentOrientation, previewShip);
 

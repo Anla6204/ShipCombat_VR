@@ -45,7 +45,7 @@ public class GridManager : MonoBehaviour
             int cellY = y + (orientation == Orientation.Vertical ? i : 0);
             grid[ownerId, cellX, cellY] = ship;
         }
-        ship.transform.rotation = orientation == Orientation.Horizontal ? Quaternion.Euler(0, 90, 0) : Quaternion.identity;
+        ship.transform.rotation = transform.rotation * (orientation == Orientation.Horizontal ? Quaternion.Euler(0, 90, 0) : Quaternion.identity);
         ship.transform.position = GetWorldPosition(ownerId, x, y, ship.length, orientation, ship.gameObject);
         return true;
     }
@@ -66,10 +66,10 @@ public class GridManager : MonoBehaviour
             Bounds localBounds = GetLocalBounds(shipObj);
             Vector3 scaledLocalCenter = Vector3.Scale(localBounds.center, shipObj.transform.localScale);
             Vector3 worldCenterOffset = shipObj.transform.rotation * scaledLocalCenter;
-            worldCenterOffset.y = 0;
+            worldCenterOffset -= transform.up * Vector3.Dot(worldCenterOffset, transform.up);
             float bottomY = localBounds.min.y * shipObj.transform.localScale.y;
             float yOffset = -bottomY + 0.05f;
-            return worldPos - worldCenterOffset + new Vector3(0, yOffset, 0);
+            return worldPos - worldCenterOffset + transform.up * yOffset;
         }
         return worldPos + transform.up * shipVerticalOffset;
     }

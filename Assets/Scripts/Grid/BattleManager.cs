@@ -71,8 +71,10 @@ public class BattleManager : MonoBehaviour
         Destroy(marker.GetComponent<SphereCollider>());
 
         Vector3 basePos = gridManager.GetWorldPosition(ownerId, x, y, 1, GridManager.Orientation.Horizontal);
-        marker.transform.position = basePos + Vector3.up * 1.5f; 
-        marker.transform.localScale = Vector3.one * 3f; 
+        
+        // Use grid transform for positioning and scale marker relative to cellSize
+        marker.transform.position = basePos + gridManager.transform.up * (gridManager.cellSize * 0.15f); 
+        marker.transform.localScale = Vector3.one * (gridManager.cellSize * 0.45f); 
 
         Renderer r = marker.GetComponent<Renderer>();
         if (r != null)
