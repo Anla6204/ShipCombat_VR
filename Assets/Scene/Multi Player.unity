@@ -45748,7 +45748,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 60a17f16393f32a4d8fae41e16f4730e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShipPlacementController
-  gridManager: {fileID: 0}
+  gridManager: {fileID: 1335161790}
   shipPrefabs:
   - {fileID: 5296614575360990383, guid: 891ef040a0e06cc4d89bdf6836189fff, type: 3}
   - {fileID: 6549430231471288180, guid: 8c2a2fa0b9f53424b87ca19ab1428901, type: 3}
