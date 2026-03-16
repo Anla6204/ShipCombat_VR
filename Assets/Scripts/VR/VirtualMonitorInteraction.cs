@@ -1,5 +1,4 @@
 using UnityEngine;
-
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.InputSystem;
 
@@ -7,65 +6,40 @@ public class VirtualMonitorInteraction : MonoBehaviour
 {
     public Camera monitorCamera;
     public XRSimpleInteractable interactable;
-    
-    [Header("Input Actions")]
-    public InputActionReference selectAction; // Trigger or Primary Button
-    public InputActionReference rotateAction; // Secondary Button (B or Y)
-
-    private ShipPlacementController placementController;
+    public InputActionReference selectAction;
     private BattleManager battleManager;
 
-    void Start()
-    {
-        placementController = FindFirstObjectByType<ShipPlacementController>();
+    void Start() {
         battleManager = FindFirstObjectByType<BattleManager>();
-
         if (interactable == null) interactable = GetComponent<XRSimpleInteractable>();
+        if (selectAction != null && selectAction.action != null) selectAction.action.Enable();
+        Debug.Log($"[Monitor] Started on '{gameObject.name}'. Interactable: {interactable != null}, SelectAction: {selectAction != null}");
     }
 
-    void Update()
-    {
+    void Update() {
         if (interactable == null || monitorCamera == null) return;
-
-        // Check if any interactor is hovering/selecting the monitor
-        foreach (var interactor in interactable.interactorsHovering)
-        {
-            if (interactor is UnityEngine.XR.Interaction.Toolkit.Interactors.Visuals.ILineRenderable lineRenderable)
-            {
-                // We need to find where the ray hits the quad
-                RaycastHit hit;
-                if (GetCurrentRaycastHit(interactor, out hit))
-                {
-                    Vector2 uv = hit.textureCoord;
-                    if (uv != Vector2.zero)
-                    {
+        
+        bool isHovering = interactable.interactorsHovering.Count > 0;
+        
+        foreach (var interactor in interactable.interactorsHovering) {
+            RaycastHit hit;
+            if (GetCurrentRaycastHit(interactor, out hit)) {
+                Vector2 uv = hit.textureCoord;
+                if (uv != Vector2.zero) {
+                    if (selectAction != null && selectAction.action.WasPressedThisFrame()) {
                         Ray cameraRay = monitorCamera.ViewportPointToRay(new Vector3(uv.x, uv.y, 0));
-                        
-                        bool isSelectPressed = selectAction != null && selectAction.action.WasPressedThisFrame();
-                        bool isRotatePressed = rotateAction != null && rotateAction.action.WasPressedThisFrame();
-
-                        // Feed to managers
-                        if (placementController != null && BattleTurnManager.Instance.currentGameState == GameState.Placement)
-                        {
-                            placementController.ProcessPlacement(cameraRay, isRotatePressed, isSelectPressed);
-                        }
-                        else if (battleManager != null && BattleTurnManager.Instance.currentGameState == GameState.Battle)
-                        {
-                            if (isSelectPressed) battleManager.ProcessShootInput(cameraRay);
-                        }
+                        Debug.Log($"<color=white>[Monitor] TRIGGER PRESSED at UV {uv}. Sending ray to BattleManager.</color>");
+                        battleManager?.ProcessShootInput(cameraRay);
                     }
                 }
             }
         }
     }
 
-    private bool GetCurrentRaycastHit(UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor interactor, out RaycastHit hit)
-    {
+    private bool GetCurrentRaycastHit(UnityEngine.XR.Interaction.Toolkit.Interactors.IXRInteractor interactor, out RaycastHit hit) {
         hit = default;
         if (interactor is UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor rayInteractor)
-        {
             return rayInteractor.TryGetCurrent3DRaycastHit(out hit);
-        }
         return false;
     }
 }

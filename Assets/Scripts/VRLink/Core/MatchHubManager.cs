@@ -29,34 +29,18 @@ namespace ShipCombatVR.VRLink.Core
             if (transform.parent != null) transform.SetParent(null);
             DontDestroyOnLoad(gameObject);
 
-            // Khởi tạo và cache Dispatcher ngay trên Main Thread
             _mainThreadDispatcher = UnityMainThreadDispatcher.Instance();
-            Debug.Log($"[MatchHub] Manager Awake. Dispatcher state: {(_mainThreadDispatcher != null ? "Ready" : "Failed")}");
         }
 
         public async void StartConnection()
         {
             if (_isConnecting) return;
-            if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected)
-            {
-                Debug.Log("[MatchHub] Already connected.");
-                return;
-            }
+            if (_hubConnection != null && _hubConnection.State == HubConnectionState.Connected) return;
 
             _isConnecting = true;
             string token = PlayerPrefs.GetString("AuthToken", "");
             int playerId = PlayerPrefs.GetInt("PlayerId", 0);
 
-            if (string.IsNullOrEmpty(token))
-            {
-                Debug.LogError("[MatchHub] No Auth Token found in PlayerPrefs!");
-                _isConnecting = false;
-                return;
-            }
-
-            Debug.Log($"[MatchHub] Initializing connection for PlayerId: {playerId}...");
-
-            // Sử dụng Query String cho token và ép LongPolling giống VrHub để ổn định trên Render.com
             string urlWithToken = $"{_hubUrl}?access_token={token}";
 
             _hubConnection = new HubConnectionBuilder()
@@ -66,111 +50,63 @@ namespace ShipCombatVR.VRLink.Core
                 .WithAutomaticReconnect()
                 .Build();
 
-            // --- ĐĂNG KÝ CÁC BIẾN THỂ CỦA SỰ KIỆN ---
-
-            // 1. ReceiveGameStarted (Bắt cả 0 tham số và 1 tham số)
-            _hubConnection.On("ReceiveGameStarted", () => {
-                Debug.Log("<color=cyan>[MatchHub] RECEIVED: ReceiveGameStarted (0 params)</color>");
-            });
-            _hubConnection.On<object>("ReceiveGameStarted", (payload) => {
-                Debug.Log($"<color=cyan>[MatchHub] RECEIVED: ReceiveGameStarted (1 param). Payload: {payload}</color>");
+            _hubConnection.On<int, int>("ReceiveGameStarted", (starterId, levelId) => {
+                Debug.Log($"<color=cyan>[MatchHub] Game Started: Level {levelId}</color>");
             });
 
-            // 2. ReceiveGameState (Sử dụng trực tiếp kiểu dữ liệu GameStateResponse)
-            _hubConnection.On<GameStateResponse>("ReceiveGameState", (gameState) => 
+            // Receive as object to debug what's coming in
+            _hubConnection.On<object>("ReceiveGameState", (rawState) => 
             {
-                if (gameState == null)
-                {
-                    Debug.LogError("[MatchHub] RECEIVED: ReceiveGameState but data is NULL!");
-                    return;
-                }
-
-                Debug.Log($"<color=green>[MatchHub] RECEIVED: ReceiveGameState! status: '{gameState.status}'</color>");
-                LastGameState = gameState;
+                if (rawState == null) return;
                 
-                if (_mainThreadDispatcher != null)
+                string json = rawState.ToString();
+                Debug.Log($"<color=green>[MatchHub] RECEIVED RAW GameState: {json}</color>");
+
+                try 
                 {
-                    _mainThreadDispatcher.Enqueue(() => {
-                        Debug.Log("[MatchHub] Dispatcher: Executing transition logic on Main Thread...");
+                    // Manually deserialize using System.Text.Json which is present in the project
+                    var gameState = JsonSerializer.Deserialize<GameStateResponse>(json);
+                    
+                    if (gameState != null)
+                    {
+                        Debug.Log($"<color=green>[MatchHub] Deserialized Success! Match: {gameState.matchId}, Status: '{gameState.status}'</color>");
+                        LastGameState = gameState;
                         
-                        string currentScene = SceneManager.GetActiveScene().name;
-                        Debug.Log($"[MatchHub] Current Scene: {currentScene}");
-
-                        if (currentScene == "Multi Player")
+                        if (_mainThreadDispatcher != null)
                         {
-                            if (MultiPlayerSyncManager.Instance != null)
-                            {
-                                Debug.Log("[MatchHub] Syncing existing Multi Player scene...");
-                                MultiPlayerSyncManager.Instance.SyncWithServerState();
-                            }
-                            else
-                            {
-                                Debug.LogWarning("[MatchHub] MultiPlayerSyncManager.Instance is null in Multi Player scene!");
-                            }
+                            _mainThreadDispatcher.Enqueue(() => {
+                                string currentScene = SceneManager.GetActiveScene().name;
+                                if ((gameState.status == "Playing" || gameState.status == "Completed") && currentScene == "Lobby")
+                                {
+                                    Debug.Log("[MatchHub] Transitioning to Multi Player scene...");
+                                    SceneManager.LoadScene("Multi Player");
+                                }
+                                else if (currentScene == "Multi Player")
+                                {
+                                    var battleManager = FindFirstObjectByType<BattleManager>();
+                                    if (battleManager != null) battleManager.UpdateFromHub(gameState);
+                                }
+                            });
                         }
-                        else
-                        {
-                            Debug.Log($"[MatchHub] Initiating transition from {currentScene} to Multi Player...");
-                            LoadGameBoard(gameState);
-                        }
-                    });
+                    }
                 }
-                else
+                catch (Exception ex)
                 {
-                    Debug.LogError("[MatchHub] CRITICAL: _mainThreadDispatcher is NULL when receiving event! Trying to get instance...");
-                    UnityMainThreadDispatcher.Instance()?.Enqueue(() => LoadGameBoard(gameState));
+                    Debug.LogError($"[MatchHub] Deserialization Error: {ex.Message}");
                 }
             });
 
-            // 3. Dự phòng nếu kiểu dữ liệu trả về là object (Dictionary)
-            _hubConnection.On<object>("ReceiveGameState", (data) => {
-                // Chỉ xử lý nếu handler bên trên không bắt được hoặc data khác kiểu
-                if (LastGameState != null) return; 
-                Debug.LogWarning("[MatchHub] Received ReceiveGameState as generic object. Retrying parse...");
-                // (Logic fallback nếu cần)
-            });
-
-            // Log trạng thái kết nối định kỳ để đảm bảo không bị ngắt quãng
-            InvokeRepeating(nameof(CheckConnectionStatus), 5f, 10f);
-            
             try
             {
-                Debug.Log($"[MatchHub] Connecting to {_hubUrl}...");
                 await _hubConnection.StartAsync();
-                Debug.Log("[MatchHub] Connection established.");
-
-                Debug.Log($"[MatchHub] Registering Player: {playerId} (isVrDevice=true)...");
                 await _hubConnection.InvokeAsync("RegisterPlayer", playerId, true);
-                Debug.Log("[MatchHub] Player registered successfully on MatchHub!");
+                Debug.Log("[MatchHub] Connected and Registered.");
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[MatchHub] Connection/Registration Failed: {ex.Message}");
-                _hubConnection = null;
+                Debug.LogError($"[MatchHub] Connection Failed: {ex.Message}");
             }
             finally { _isConnecting = false; }
-        }
-
-        private void CheckConnectionStatus()
-        {
-            if (_hubConnection != null)
-            {
-                Debug.Log($"[MatchHub] Heartbeat - State: {_hubConnection.State}, ID: {_hubConnection.ConnectionId}");
-            }
-        }
-
-        private void LoadGameBoard(GameStateResponse gameState)
-        {
-            // Kiểm tra trạng thái trận đấu
-            if (gameState.status == "Playing" || gameState.status == "Completed")
-            {
-                Debug.Log($"[MatchHub] Transitioning to Scene: Multi Player");
-                SceneManager.LoadScene("Multi Player");
-            }
-            else
-            {
-                Debug.Log($"[MatchHub] status is '{gameState.status}', waiting for 'Playing' state.");
-            }
         }
 
         private void OnDestroy()

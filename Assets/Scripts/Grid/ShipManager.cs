@@ -14,26 +14,16 @@ public class ShipManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
+    // These methods are left for backward compatibility but modified for server logic
     public void RegisterShip(ShipComponent ship, int ownerId)
     {
         if (ownerId == 0) playerShips.Add(ship);
         else enemyShips.Add(ship);
         ship.ownerId = ownerId;
-        ship.Initialize();
-        ship.OnShipSunk += (s) => CheckGameOver();
     }
 
     public void CheckGameOver()
     {
-        if (playerShips.Count > 0 && playerShips.All(s => s.isSunk))
-        {
-            Debug.Log("<color=red>ENEMY WINS!</color>");
-            BattleTurnManager.Instance.ChangeGameState(GameState.GameOver);
-        }
-        else if (enemyShips.Count > 0 && enemyShips.All(s => s.isSunk))
-        {
-            Debug.Log("<color=green>PLAYER WINS!</color>");
-            BattleTurnManager.Instance.ChangeGameState(GameState.GameOver);
-        }
+        // Now server handles Game Over, so we just log here if needed.
     }
 }

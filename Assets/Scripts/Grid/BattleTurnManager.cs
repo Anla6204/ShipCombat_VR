@@ -24,11 +24,14 @@ public class BattleTurnManager : MonoBehaviour
         OnGameStateChanged?.Invoke(newState);
     }
 
-    public void SwitchTurn()
+    public void SetTurn(BattleTurn newTurn)
     {
-        currentBattleTurn = (currentBattleTurn == BattleTurn.Player) ? BattleTurn.Enemy : BattleTurn.Player;
-        Debug.Log("Battle Turn Changed: " + currentBattleTurn);
-        OnTurnChanged?.Invoke(currentBattleTurn);
+        if (currentBattleTurn != newTurn)
+        {
+            currentBattleTurn = newTurn;
+            Debug.Log("Battle Turn Changed to: " + currentBattleTurn);
+            OnTurnChanged?.Invoke(currentBattleTurn);
+        }
     }
 
     public bool IsPlayerTurn() => currentGameState == GameState.Battle && currentBattleTurn == BattleTurn.Player;
