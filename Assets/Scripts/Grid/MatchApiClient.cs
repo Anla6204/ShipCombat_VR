@@ -42,7 +42,8 @@ public class MatchApiClient : MonoBehaviour
 
             if (webRequest.result != UnityWebRequest.Result.Success)
             {
-                Debug.LogError($"[FireAPI] Failed: {webRequest.error}");
+                string errorMsg = webRequest.downloadHandler.text;
+                Debug.LogError($"[FireAPI] Failed: {webRequest.error} - Response: {errorMsg}");
             }
             else
             {

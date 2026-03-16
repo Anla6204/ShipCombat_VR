@@ -10147,8 +10147,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 100000
-      minScalar: 100000
+      scalar: 400
+      minScalar: 400
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10200,8 +10200,8 @@ ParticleSystem:
     startSizeY:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 1000
-      minScalar: 1000
+      scalar: 400
+      minScalar: 400
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10253,8 +10253,8 @@ ParticleSystem:
     startSizeZ:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 10000
-      minScalar: 10000
+      scalar: 400
+      minScalar: 400
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10466,7 +10466,7 @@ ParticleSystem:
     gravitySource: 0
     maxNumParticles: 1000
     customEmitterVelocity: {x: 0, y: 0, z: 0}
-    size3D: 0
+    size3D: 1
     rotation3D: 0
     gravityModifier:
       serializedVersion: 2
