@@ -37242,7 +37242,7 @@ MonoBehaviour:
   gridSize: 10
   cellSize: 50
   gridSpacing: 100
-  shipVerticalOffset: 8
+  shipVerticalOffset: 20
   playerCamera: {fileID: 2090788189}
   enemyCamera: {fileID: 1197495738}
   hitMarkerPrefab: {fileID: 1337198075554910, guid: 7a1e5881c152a6a49990cf8ff5c6c16d, type: 3}
