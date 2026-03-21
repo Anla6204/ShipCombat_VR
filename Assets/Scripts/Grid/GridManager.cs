@@ -12,7 +12,17 @@ public class GridManager : MonoBehaviour
     public Camera playerCamera;
     public Camera enemyCamera;
 
-    [Header("Marker Prefabs")]
+    [Header("Persistent Marker Prefabs (Dấu mốc ở lại)")]
+    public GameObject hitPersistentPrefab;
+    public GameObject missPersistentPrefab;
+    public GameObject sunkPersistentPrefab;
+
+    [Header("One-Shot Visual Effects (Hiệu ứng biến mất)")]
+    public GameObject hitEffectPrefab;
+    public GameObject missEffectPrefab;
+    public GameObject sunkEffectPrefab;
+
+    [Header("Legacy/Fallback (Gán nếu dùng tên cũ)")]
     public GameObject hitMarkerPrefab;
     public GameObject missMarkerPrefab;
     public GameObject sunkMarkerPrefab;
@@ -91,21 +101,78 @@ public class GridManager : MonoBehaviour
         return ownerId >= 0 && ownerId < 2 && x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
+    [Header("Sound Effects (Âm thanh)")]
+    public AudioClip hitSound;
+    public AudioClip missSound;
+    public AudioClip sunkSound;
+    [Range(0f, 1f)] public float soundVolume = 0.7f;
+
     public void UpdateCellVisual(int ownerId, int x, int y, string status)
     {
         if (status == "Ship") return;
         string key = $"{ownerId}_{x}_{y}";
+
+        // 1. Remove existing persistent marker if status changed
+        bool isNewStatus = true;
         if (activeMarkers.TryGetValue(key, out GameObject existing)) {
-            if (existing != null && existing.name.Contains(status)) return;
-            if (existing != null) Object.DestroyImmediate(existing);
+            if (existing != null && existing.name.Contains(status)) {
+                isNewStatus = false; // Status hasn't changed, don't replay effects/sounds
+                return;
+            }
+            if (existing != null) Object.Destroy(existing);
             activeMarkers.Remove(key);
         }
 
-        GameObject prefab = (status == "Hit") ? hitMarkerPrefab : (status == "Miss") ? missMarkerPrefab : (status == "Sunk") ? sunkMarkerPrefab : null;
-        if (prefab != null) {
-            Vector3 pos = GetWorldPosition(ownerId, x, y, 1, Orientation.Horizontal);
-            GameObject marker = Object.Instantiate(prefab, pos, transform.rotation, transform);
+        Vector3 pos = GetWorldPosition(ownerId, x, y, 1, Orientation.Horizontal);
+        
+        // Calculate dynamic scale based on current cellSize
+        float markerScale = cellSize * 0.6f;
+
+        // SPECIAL HANDLING FOR SUNK:
+        if (status == "Sunk")
+        {
+            pos += Vector3.up * 2.0f;
+            markerScale = cellSize * 0.85f;
+        }
+        else if (status == "Hit")
+        {
+            pos += Vector3.up * 1.0f;
+        }
+
+        // 2. Play Sound (Only if it's a new event, not just a sync/redraw)
+        if (isNewStatus) {
+            AudioClip clip = (status == "Hit") ? hitSound : (status == "Miss") ? missSound : (status == "Sunk") ? sunkSound : null;
+            if (clip != null) {
+                // Play sound at the location of the impact
+                AudioSource.PlayClipAtPoint(clip, pos, soundVolume);
+            }
+        }
+
+        // 3. Instantiate One-Shot Visual Effect (Explosion/Splash)
+        GameObject effectPrefab = (status == "Hit") ? hitEffectPrefab : 
+                                  (status == "Miss") ? missEffectPrefab : 
+                                  (status == "Sunk") ? sunkEffectPrefab : null;
+        if (effectPrefab != null) {
+            GameObject effect = Object.Instantiate(effectPrefab, pos, Quaternion.identity);
+            effect.transform.localScale = Vector3.one * markerScale;
+        }
+
+        // 4. Instantiate Persistent Marker (The one that stays)
+        GameObject markerPrefab = (status == "Hit") ? hitPersistentPrefab : 
+                                  (status == "Miss") ? missPersistentPrefab : 
+                                  (status == "Sunk") ? sunkPersistentPrefab : null;
+
+        if (markerPrefab == null)
+        {
+            markerPrefab = (status == "Hit") ? hitMarkerPrefab : 
+                           (status == "Miss") ? missMarkerPrefab : 
+                           (status == "Sunk") ? sunkMarkerPrefab : null;
+        }
+
+        if (markerPrefab != null) {
+            GameObject marker = Object.Instantiate(markerPrefab, pos, transform.rotation, transform);
             marker.name = $"Marker_{status}_{key}";
+            marker.transform.localScale = Vector3.one * markerScale;
             activeMarkers[key] = marker;
         }
     }
