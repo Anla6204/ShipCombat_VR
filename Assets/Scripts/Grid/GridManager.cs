@@ -6,28 +6,43 @@ public class GridManager : MonoBehaviour
     public int gridSize = 10;
     public float cellSize = 8f;
     public float gridSpacing = 40f; 
-    public float shipVerticalOffset = 0.5f; // Đã chỉnh để khớp với mực nước sau khi di chuyển GridManager
+    public float shipVerticalOffset = 0.5f; 
 
     [Header("Camera References")]
     public Camera playerCamera;
     public Camera enemyCamera;
 
-    [Header("Persistent Marker Prefabs (Dấu mốc ở lại)")]
-    public GameObject hitPersistentPrefab;
-    public GameObject missPersistentPrefab;
-    public GameObject sunkPersistentPrefab;
+    [System.Serializable]
+    public class CellEffectSettings
+    {
+        public GameObject persistentMarker; 
+        public GameObject oneShotVFX;       
+        public AudioClip sound;              
+    }
 
-    [Header("One-Shot Visual Effects (Hiệu ứng biến mất)")]
-    public GameObject hitEffectPrefab;
-    public GameObject missEffectPrefab;
-    public GameObject sunkEffectPrefab;
+    [Header("Effect Settings (Cài đặt hiệu ứng)")]
+    public CellEffectSettings hit;
+    public CellEffectSettings miss;
+    public CellEffectSettings sunk;
+    [Range(0f, 1f)] public float soundVolume = 0.7f;
 
-    [Header("Legacy/Fallback (Gán nếu dùng tên cũ)")]
-    public GameObject hitMarkerPrefab;
-    public GameObject missMarkerPrefab;
-    public GameObject sunkMarkerPrefab;
+    [Header("Ocean Sync (Đồng bộ ngoài biển)")]
+    public Transform oceanWorldAnchor; 
+    public float oceanScaleMultiplier = 1.0f;
 
     private Dictionary<string, GameObject> activeMarkers = new Dictionary<string, GameObject>();
+    private Dictionary<string, string> cellStatuses = new Dictionary<string, string>();
+    private Dictionary<string, float> lastEffectPlayTime = new Dictionary<string, float>();
+    private AudioSource audioSource;
+    private const float EFFECT_THROTTLE_TIME = 0.2f; 
+
+    private void Awake()
+    {
+        audioSource = GetComponent<AudioSource>();
+        if (audioSource == null) audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+        audioSource.spatialBlend = 0f; 
+    }
 
     public void InitializeGrid(int size) 
     {
@@ -45,41 +60,27 @@ public class GridManager : MonoBehaviour
         float gridFullSize = gridSize * cellSize;
         float centerOffset = (gridFullSize - cellSize) / 2f;
 
-        // Position for Player Grid (Owner 0)
-        // We want (0,0) to be at Top-Left. 
-        // In Unity, +Z is Forward (Top), +X is Right.
-        if (playerCamera != null)
-        {
+        if (playerCamera != null) {
             Vector3 localCenter = new Vector3(centerOffset, 0, centerOffset);
-            Vector3 worldCenter = transform.TransformPoint(localCenter);
-            playerCamera.transform.position = worldCenter + Vector3.up * 100f; // Height 100m
-            playerCamera.transform.rotation = Quaternion.Euler(90, 0, 0); // Look straight down
+            playerCamera.transform.position = transform.TransformPoint(localCenter) + Vector3.up * 100f;
+            playerCamera.transform.rotation = Quaternion.Euler(90, 0, 0);
             if (playerCamera.orthographic) playerCamera.orthographicSize = gridFullSize * 0.7f;
-            Debug.Log($"[Grid] PlayerCamera centered at {playerCamera.transform.position}");
         }
 
-        // Position for Enemy Grid (Owner 1)
-        if (enemyCamera != null)
-        {
+        if (enemyCamera != null) {
             float grid1OffsetX = (gridSize * cellSize + gridSpacing);
             Vector3 localCenter = new Vector3(grid1OffsetX + centerOffset, 0, centerOffset);
-            Vector3 worldCenter = transform.TransformPoint(localCenter);
-            enemyCamera.transform.position = worldCenter + Vector3.up * 100f;
+            enemyCamera.transform.position = transform.TransformPoint(localCenter) + Vector3.up * 100f;
             enemyCamera.transform.rotation = Quaternion.Euler(90, 0, 0);
             if (enemyCamera.orthographic) enemyCamera.orthographicSize = gridFullSize * 0.7f;
-            Debug.Log($"[Grid] EnemyCamera centered at {enemyCamera.transform.position}");
         }
     }
 
     public Vector3 GetWorldPosition(int ownerId, int x, int y, int length, Orientation orientation)
     {
         float gridOffsetX = ownerId * (gridSize * cellSize + gridSpacing);
-        
-        // Match web coordinate system: y=0 is TOP, y=max is BOTTOM.
-        // In Unity, +Z is Forward/Up. So y=0 maps to highest Z.
         float localX = x * cellSize;
         float localZ = (gridSize - 1 - y) * cellSize; 
-        
         Vector3 localPos = new Vector3(gridOffsetX + localX, 0, localZ);
         return transform.TransformPoint(localPos) + Vector3.up * shipVerticalOffset;
     }
@@ -88,96 +89,114 @@ public class GridManager : MonoBehaviour
     {
         Vector3 localPos = transform.InverseTransformPoint(worldPosition);
         float totalWidthPerGrid = (gridSize * cellSize) + gridSpacing;
-        
         ownerId = Mathf.FloorToInt((localPos.x + cellSize / 2f) / totalWidthPerGrid);
         float gridLocalX = localPos.x - (ownerId * totalWidthPerGrid);
-        
         x = Mathf.RoundToInt(gridLocalX / cellSize);
-        
-        float localZ = localPos.z;
-        // Invert back: y = (MaxIndex) - (Z units / cellSize)
-        y = (gridSize - 1) - Mathf.RoundToInt(localZ / cellSize);
-
+        y = (gridSize - 1) - Mathf.RoundToInt(localPos.z / cellSize);
         return ownerId >= 0 && ownerId < 2 && x >= 0 && x < gridSize && y >= 0 && y < gridSize;
     }
 
-    [Header("Sound Effects (Âm thanh)")]
-    public AudioClip hitSound;
-    public AudioClip missSound;
-    public AudioClip sunkSound;
-    [Range(0f, 1f)] public float soundVolume = 0.7f;
+    [Header("Layer Settings (Cấu hình lớp hiển thị)")]
+    [Tooltip("Layer dành cho Marker chỉ hiện trên Monitor (VD: Layer Grid)")]
+    public int monitorLayer = 0; 
+    [Tooltip("Layer dành cho VFX và Marker Sunk hiện ở cả 2 nơi (VD: Default)")]
+    public int worldLayer = 0;
 
-    public void UpdateCellVisual(int ownerId, int x, int y, string status)
+    public void UpdateCellVisual(int ownerId, int x, int y, string status, bool playEffects = true)
     {
-        if (status == "Ship") return;
+        if (status == "Ship" || string.IsNullOrEmpty(status)) return;
         string key = $"{ownerId}_{x}_{y}";
 
-        // 1. Remove existing persistent marker if status changed
-        bool isNewStatus = true;
+        if (cellStatuses.TryGetValue(key, out string oldStatus)) {
+            if (oldStatus == status) return; 
+        }
+        cellStatuses[key] = status;
+
         if (activeMarkers.TryGetValue(key, out GameObject existing)) {
-            if (existing != null && existing.name.Contains(status)) {
-                isNewStatus = false; // Status hasn't changed, don't replay effects/sounds
-                return;
-            }
             if (existing != null) Object.Destroy(existing);
             activeMarkers.Remove(key);
         }
 
+        CellEffectSettings settings = (status == "Hit") ? hit : (status == "Miss") ? miss : (status == "Sunk") ? sunk : null;
+        if (settings == null) return;
+
         Vector3 pos = GetWorldPosition(ownerId, x, y, 1, Orientation.Horizontal);
-        
-        // Calculate dynamic scale based on current cellSize
         float markerScale = cellSize * 0.6f;
 
-        // SPECIAL HANDLING FOR SUNK:
-        if (status == "Sunk")
-        {
+        if (status == "Sunk") {
             pos += Vector3.up * 2.0f;
             markerScale = cellSize * 0.85f;
-        }
-        else if (status == "Hit")
-        {
+        } else if (status == "Hit") {
             pos += Vector3.up * 1.0f;
         }
 
-        // 2. Play Sound (Only if it's a new event, not just a sync/redraw)
-        if (isNewStatus) {
-            AudioClip clip = (status == "Hit") ? hitSound : (status == "Miss") ? missSound : (status == "Sunk") ? sunkSound : null;
-            if (clip != null) {
-                // Play sound at the location of the impact
-                AudioSource.PlayClipAtPoint(clip, pos, soundVolume);
+        bool canPlayGlobalEffect = false;
+        float lastTime = 0;
+        lastEffectPlayTime.TryGetValue(status, out lastTime);
+        if (Time.time - lastTime > EFFECT_THROTTLE_TIME) {
+            canPlayGlobalEffect = true;
+            lastEffectPlayTime[status] = Time.time;
+        }
+
+        // 1. Play Sound & VFX (Sync to Ocean)
+        if (playEffects && canPlayGlobalEffect) {
+            if (settings.sound != null && audioSource != null) {
+                audioSource.PlayOneShot(settings.sound, soundVolume);
+            }
+            if (settings.oneShotVFX != null) {
+                // Hiệu ứng trên Monitor
+                GameObject vfx = Object.Instantiate(settings.oneShotVFX, pos, Quaternion.identity);
+                vfx.transform.localScale = Vector3.one * markerScale;
+                SetLayerRecursively(vfx, worldLayer); // VFX luôn hiện ở cả 2
+
+                if (oceanWorldAnchor != null) {
+                    // Hiệu ứng ngoài biển
+                    Vector3 relativePos = transform.InverseTransformPoint(pos);
+                    Vector3 seaPos = oceanWorldAnchor.TransformPoint(relativePos * oceanScaleMultiplier);
+                    GameObject seaVfx = Object.Instantiate(settings.oneShotVFX, seaPos, Quaternion.identity);
+                    seaVfx.transform.localScale = Vector3.one * markerScale * oceanScaleMultiplier;
+                    SetLayerRecursively(seaVfx, worldLayer);
+                }
+            }
+            if (BattleHUDManager.Instance != null) {
+                BattleHUDManager.Instance.ShowEventMessage(status.ToUpper());
             }
         }
 
-        // 3. Instantiate One-Shot Visual Effect (Explosion/Splash)
-        GameObject effectPrefab = (status == "Hit") ? hitEffectPrefab : 
-                                  (status == "Miss") ? missEffectPrefab : 
-                                  (status == "Sunk") ? sunkEffectPrefab : null;
-        if (effectPrefab != null) {
-            GameObject effect = Object.Instantiate(effectPrefab, pos, Quaternion.identity);
-            effect.transform.localScale = Vector3.one * markerScale;
-        }
-
-        // 4. Instantiate Persistent Marker (The one that stays)
-        GameObject markerPrefab = (status == "Hit") ? hitPersistentPrefab : 
-                                  (status == "Miss") ? missPersistentPrefab : 
-                                  (status == "Sunk") ? sunkPersistentPrefab : null;
-
-        if (markerPrefab == null)
-        {
-            markerPrefab = (status == "Hit") ? hitMarkerPrefab : 
-                           (status == "Miss") ? missMarkerPrefab : 
-                           (status == "Sunk") ? sunkMarkerPrefab : null;
-        }
-
-        if (markerPrefab != null) {
-            GameObject marker = Object.Instantiate(markerPrefab, pos, transform.rotation, transform);
+        // 2. Persistent Marker (Selective Sync)
+        if (settings.persistentMarker != null) {
+            // Spawn trên Monitor
+            GameObject marker = Object.Instantiate(settings.persistentMarker, pos, transform.rotation, transform);
             marker.name = $"Marker_{status}_{key}";
             marker.transform.localScale = Vector3.one * markerScale;
+            
+            // Hit/Miss thì gán MonitorLayer, Sunk thì gán WorldLayer
+            int targetLayer = (status == "Sunk") ? worldLayer : monitorLayer;
+            SetLayerRecursively(marker, targetLayer);
+            
             activeMarkers[key] = marker;
+
+            // ĐỒNG BỘ SUNK (LỬA) RA BIỂN:
+            // Chỉ đồng bộ Marker nếu là trạng thái Sunk (vì lửa tàu cháy cần hiện ngoài biển)
+            if (status == "Sunk" && oceanWorldAnchor != null) {
+                Vector3 relativePos = transform.InverseTransformPoint(pos);
+                Vector3 seaPos = oceanWorldAnchor.TransformPoint(relativePos * oceanScaleMultiplier);
+                GameObject seaMarker = Object.Instantiate(settings.persistentMarker, seaPos, transform.rotation, oceanWorldAnchor);
+                seaMarker.transform.localScale = Vector3.one * markerScale * oceanScaleMultiplier;
+                SetLayerRecursively(seaMarker, worldLayer);
+            }
         }
     }
 
-    public bool WasShot(int ownerId, int x, int y) => activeMarkers.ContainsKey($"{ownerId}_{x}_{y}");
+    private void SetLayerRecursively(GameObject obj, int newLayer)
+    {
+        obj.layer = newLayer;
+        foreach (Transform child in obj.transform) {
+            SetLayerRecursively(child.gameObject, newLayer);
+        }
+    }
+
+    public bool WasShot(int ownerId, int x, int y) => cellStatuses.ContainsKey($"{ownerId}_{x}_{y}");
 
     public void GenerateVisualGrid()
     {
@@ -188,9 +207,7 @@ public class GridManager : MonoBehaviour
                     GameObject tile = GameObject.CreatePrimitive(PrimitiveType.Plane);
                     tile.name = $"Tile_{id}_{x}_{y}";
                     tile.transform.parent = this.transform;
-                    float localX = x * cellSize;
-                    float localZ = (gridSize - 1 - y) * cellSize;
-                    tile.transform.localPosition = new Vector3(offset + localX, 0, localZ);
+                    tile.transform.localPosition = new Vector3(offset + x * cellSize, 0, (gridSize - 1 - y) * cellSize);
                     tile.transform.localScale = Vector3.one * (cellSize / 10f) * 0.95f;
                 }
             }
@@ -205,7 +222,10 @@ public class GridManager : MonoBehaviour
         }
         foreach(var go in toDestroy) { if(Application.isPlaying) Object.Destroy(go); else Object.DestroyImmediate(go); }
         activeMarkers.Clear();
+        cellStatuses.Clear();
+        lastEffectPlayTime.Clear();
     }
 
     public enum Orientation { Horizontal, Vertical }
 }
+

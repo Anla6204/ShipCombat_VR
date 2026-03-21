@@ -48,54 +48,70 @@ public class BattleManager : MonoBehaviour
         }
     }
 
+    private int lastInitializedLevelId = -1;
+    private bool hasPerformedFirstSync = false;
+
     public void UpdateFromHub(ShipCombatVR.VRLink.Core.GameStateResponse state) {
         if (state == null) return;
         currentMatchId = state.matchId;
         currentPlayerId = state.yourPlayerId;
-        StartCoroutine(InitRoutineHub(state));
-    }
 
-    public void UpdateFromSignalR(global::GameStateResponse state) {
-        // Implement logic for global state if needed
+        // Chỉ Initialize Grid nếu levelId thay đổi hoặc chưa khởi tạo
+        if (!isInitialized || lastInitializedLevelId != state.levelId) {
+            StartCoroutine(InitRoutineHub(state));
+        } else {
+            // Cập nhật trạng thái trận đấu (không xóa Grid)
+            UpdateMatchStateOnly(state, true);
+        }
     }
 
     private IEnumerator InitRoutineHub(ShipCombatVR.VRLink.Core.GameStateResponse state) {
+        isInitialized = false;
+        lastInitializedLevelId = state.levelId;
+        
         bool done = false;
         LevelConfigClient.Instance.GetLevelConfig(state.levelId, (cfg) => {
             if (cfg != null && gridManager != null) gridManager.InitializeGrid(cfg.boardSize);
             done = true;
         });
         yield return new WaitUntil(() => done);
-        isInitialized = true;
         
+        if (shipPlacementManager != null) shipPlacementManager.ClearShips();
+        
+        isInitialized = true;
+        UpdateMatchStateOnly(state, false); // Lần đầu sync không phát hiệu ứng
+        hasPerformedFirstSync = true;
+
+        Debug.Log("<color=cyan>[BattleManager] Match Grid Initialized and Synced.</color>");
+    }
+
+    private void UpdateMatchStateOnly(ShipCombatVR.VRLink.Core.GameStateResponse state, bool playEffects) {
+        if (state == null) return;
+
         if (turnManager != null) {
             turnManager.SetTurn(state.turnPlayerId == currentPlayerId ? BattleTurn.Player : BattleTurn.Enemy);
             turnManager.ChangeGameState(state.status == "Playing" ? GameState.Battle : GameState.GameOver);
         }
 
-        if (shipPlacementManager != null) shipPlacementManager.ClearShips();
-        
-        // CRITICAL LOGGING
-        int myShips = (state.myBoard != null && state.myBoard.placedShips != null) ? state.myBoard.placedShips.Count : -1;
-        int enemyShips = (state.opponentBoard != null && state.opponentBoard.placedShips != null) ? state.opponentBoard.placedShips.Count : -1;
-        Debug.Log($"<color=cyan>[BattleManager] Syncing Match {state.matchId}. My Ships: {myShips}, Enemy Ships: {enemyShips}</color>");
+        if (shipPlacementManager != null) {
+            if (state.myBoard != null) shipPlacementManager.RenderShipsFromData(0, state.myBoard.placedShips);
+            if (state.opponentBoard != null) shipPlacementManager.RenderShipsFromData(1, state.opponentBoard.placedShips);
+        }
 
-        if (state.myBoard != null) RenderBoardHub(0, state.myBoard);
-        if (state.opponentBoard != null) RenderBoardHub(1, state.opponentBoard);
-        
-        Debug.Log("<color=cyan>[BattleManager] Sync Success Processed.</color>");
+        if (gridManager != null) {
+            if (state.myBoard != null && state.myBoard.grid != null) {
+                foreach (var cell in state.myBoard.grid)
+                    gridManager.UpdateCellVisual(0, cell.x, cell.y, cell.status, playEffects);
+            }
+            if (state.opponentBoard != null && state.opponentBoard.grid != null) {
+                foreach (var cell in state.opponentBoard.grid)
+                    gridManager.UpdateCellVisual(1, cell.x, cell.y, cell.status, playEffects);
+            }
+        }
     }
 
-    private void RenderBoardHub(int ownerId, ShipCombatVR.VRLink.Core.BoardState board) {
-        if (board == null) return;
-        if (shipPlacementManager != null && board.placedShips != null) {
-            Debug.Log($"[BattleManager] Calling RenderShipsFromData for Owner {ownerId} with {board.placedShips.Count} ships.");
-            shipPlacementManager.RenderShipsFromData(ownerId, board.placedShips);
-        }
-        if (gridManager != null && board.grid != null) {
-            foreach (var cell in board.grid)
-                gridManager.UpdateCellVisual(ownerId, cell.x, cell.y, cell.status);
-        }
+    public void UpdateFromSignalR(global::GameStateResponse state) {
+        // Implement logic for global state if needed
     }
 
     public void ProcessShootInput(Ray ray) {
