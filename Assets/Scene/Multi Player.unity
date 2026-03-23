@@ -32560,7 +32560,7 @@ Transform:
   m_GameObject: {fileID: 1197495735}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: -0, z: -0, w: 0.7071068}
-  m_LocalPosition: {x: -539, y: 105, z: 61}
+  m_LocalPosition: {x: -532, y: 154, z: 60}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -37834,22 +37834,22 @@ MonoBehaviour:
   gridSize: 10
   cellSize: 50
   gridSpacing: 100
-  shipVerticalOffset: 20
+  shipVerticalOffset: 35
   playerCamera: {fileID: 2090788189}
   enemyCamera: {fileID: 1197495738}
   hit:
     persistentMarker: {fileID: 8456558357271204242, guid: 312c8aba7b21c3e4ea6af04d7ca45cca, type: 3}
-    oneShotVFX: {fileID: 1337198075554910, guid: 7a1e5881c152a6a49990cf8ff5c6c16d, type: 3}
+    oneShotVFX: {fileID: 3508454150701228489, guid: 54f62929a0e0d5647b9479ac99682c1f, type: 3}
     sound: {fileID: 8300000, guid: 9a05fce569e2b754d9b308deacf64b1b, type: 3}
   miss:
     persistentMarker: {fileID: 3827671741989757663, guid: e61a614977fc6514cafccad93bd5a0f2, type: 3}
     oneShotVFX: {fileID: 8718653771878663855, guid: 1dbc6d75a6c4064498dcd867d16c7e96, type: 3}
     sound: {fileID: 8300000, guid: c705e7e41310ed14ebe38325a74768ce, type: 3}
   sunk:
-    persistentMarker: {fileID: 7689316808336964444, guid: 8c64d1239875ea2428c9eacc7b2fa8b7, type: 3}
-    oneShotVFX: {fileID: 6130537062159967956, guid: 54f62929a0e0d5647b9479ac99682c1f, type: 3}
+    persistentMarker: {fileID: 7615211600187244016, guid: 28a2e893795113246acfa43613437ed2, type: 3}
+    oneShotVFX: {fileID: 3051968392167159327, guid: ee779def8ba5a0f438ec3b8ad7b3bfb5, type: 3}
     sound: {fileID: 8300000, guid: 36e2070ff30fc1345808032578e34937, type: 3}
-  soundVolume: 0.799
+  soundVolume: 0.835
   oceanWorldAnchor: {fileID: 572245051}
   oceanScaleMultiplier: 1
   monitorLayer: 8

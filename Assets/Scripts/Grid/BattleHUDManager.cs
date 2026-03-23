@@ -15,6 +15,8 @@ public class BattleHUDManager : MonoBehaviour
     public float messageDuration = 2.0f;
 
     private Coroutine _eventCoroutine;
+    private string _lastMessage;
+    private float _lastMessageTime;
 
     private void Awake()
     {
@@ -58,6 +60,12 @@ public class BattleHUDManager : MonoBehaviour
     public void ShowEventMessage(string message)
     {
         if (eventText == null) return;
+
+        // Prevent duplicate messages in the same frame or very short window (e.g. 5x "SUNK")
+        if (message == _lastMessage && Time.time - _lastMessageTime < 0.1f) return;
+
+        _lastMessage = message;
+        _lastMessageTime = Time.time;
 
         if (_eventCoroutine != null) StopCoroutine(_eventCoroutine);
         _eventCoroutine = StartCoroutine(DisplayMessageRoutine(message));

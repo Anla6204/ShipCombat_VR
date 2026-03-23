@@ -69,7 +69,8 @@ public class BattleManager : MonoBehaviour
         isInitialized = false;
         lastInitializedLevelId = state.levelId;
         
-        bool done = false;
+        if (!isInitialized) {
+            bool done = false;
         LevelConfigClient.Instance.GetLevelConfig(state.levelId, (cfg) => {
             if (cfg != null && gridManager != null) gridManager.InitializeGrid(cfg.boardSize);
             done = true;
@@ -79,6 +80,7 @@ public class BattleManager : MonoBehaviour
         if (shipPlacementManager != null) shipPlacementManager.ClearShips();
         
         isInitialized = true;
+        }
         UpdateMatchStateOnly(state, false); // Lần đầu sync không phát hiệu ứng
         hasPerformedFirstSync = true;
 
